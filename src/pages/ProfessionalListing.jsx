@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Search, Filter, Star, MapPin, Clock, MessageCircle, Code, Palette, TrendingUp, Shield, ChevronLeft, ChevronRight, Menu, X } from 'lucide-react'
+import { MagnifyingGlass as Search, Funnel as Filter, Star, MapPin, Clock, ChatCircle as MessageCircle, Code, Palette, TrendUp as TrendingUp, ShieldCheck as Shield, CaretLeft as ChevronLeft, CaretRight as ChevronRight, List as Menu, X } from '@phosphor-icons/react'
 
 function ProfessionalListing() {
   const [filters, setFilters] = useState({
@@ -106,7 +106,7 @@ function ProfessionalListing() {
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link to="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-sky-500 flex items-center justify-center text-white font-bold text-sm">
+              <div className="w-8 h-8 rounded-lg bg-[#2F4A63] flex items-center justify-center text-white font-semibold text-sm">
                 S
               </div>
               <span className="text-xl font-bold text-gray-900">SideStake</span>
@@ -117,12 +117,14 @@ function ProfessionalListing() {
                   Back to Dashboard
                 </Link>
               </div>
-              <button className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-semibold text-sm">
+              <button className="w-8 h-8 bg-[#CFEAE0] rounded-full flex items-center justify-center text-[#2F4A63] font-semibold text-sm">
                 JD
               </button>
-              <button 
+              <button
+                type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="md:hidden p-2 text-gray-600 hover:text-gray-900"
+                aria-label="Open navigation menu"
+                className="md:hidden p-2 text-gray-600 hover:text-gray-900 rounded-lg"
               >
                 <Menu className="w-5 h-5" />
               </button>
@@ -133,7 +135,7 @@ function ProfessionalListing() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
         {/* Page Header */}
-        <div className="mb-8 animate-fade-in">
+        <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Browse Weekend Professionals</h1>
           <p className="text-gray-600">Find skilled professionals available for weekend equity projects</p>
         </div>
@@ -141,7 +143,7 @@ function ProfessionalListing() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
           {/* Filters Sidebar */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200 lg:sticky lg:top-8 animate-fade-in hover-lift">
+            <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 lg:sticky lg:top-8">
               <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
                 <Filter className="w-4 h-4" />
                 Filters
@@ -157,7 +159,7 @@ function ProfessionalListing() {
                     placeholder="Search professionals..."
                     value={filters.search}
                     onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200"
                   />
                 </div>
               </div>
@@ -168,7 +170,7 @@ function ProfessionalListing() {
                 <select
                   value={filters.skill}
                   onChange={(e) => setFilters(prev => ({ ...prev, skill: e.target.value }))}
-                  className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200"
                 >
                   <option value="all">All Skills</option>
                   <option value="frontend">Frontend</option>
@@ -184,7 +186,7 @@ function ProfessionalListing() {
                 <select
                   value={filters.experience}
                   onChange={(e) => setFilters(prev => ({ ...prev, experience: e.target.value }))}
-                  className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200"
                 >
                   <option value="all">All Levels</option>
                   <option value="junior">2-3 years</option>
@@ -212,14 +214,12 @@ function ProfessionalListing() {
           {/* Professionals Grid */}
           <div className="lg:col-span-3">
             <div className="grid gap-6">
-              {paginatedProfessionals.map((professional, index) => {
-                const Icon = professional.icon;
-                return (
-                  <div key={professional.id} className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200 hover:border-blue-200 animate-fade-in hover-lift hover-glow group" style={{ animationDelay: `${index * 100}ms` }}>
+              {paginatedProfessionals.map((professional) => (
+                  <div key={professional.id} className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 hover:border-gray-300 transition-colors">
                     <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
                       {/* Avatar & Basic Info */}
                       <div className="flex-shrink-0">
-                        <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-lg mb-3">
+                        <div className="w-16 h-16 bg-[#CFEAE0] rounded-full flex items-center justify-center text-[#2F4A63] font-bold text-lg mb-3">
                           {professional.avatar}
                         </div>
                         <div className="text-center">
@@ -250,7 +250,7 @@ function ProfessionalListing() {
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="text-lg font-bold text-blue-600 mb-1">{professional.equityPreference}</div>
+                            <div className="text-lg font-bold text-[#2F4A63] mb-1">{professional.equityPreference}</div>
                             <div className="text-sm text-gray-500">Equity range</div>
                           </div>
                         </div>
@@ -266,7 +266,7 @@ function ProfessionalListing() {
                               {professional.experience}
                             </span>
                             {professional.skills.slice(0, 2).map(skill => (
-                              <span key={skill} className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-full">
+                              <span key={skill} className="text-xs bg-[#CFEAE0]/50 text-[#2F4A63] px-2 py-1 rounded-full">
                                 {skill}
                               </span>
                             ))}
@@ -275,7 +275,7 @@ function ProfessionalListing() {
                             <div className="text-sm text-gray-600">
                               {professional.completedProjects} projects completed
                             </div>
-                            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm hover-glow inline-flex items-center gap-2">
+                            <button type="button" className="px-4 py-2 bg-[#2F4A63] text-white rounded-lg hover:bg-[#131B2B] font-medium text-sm inline-flex items-center gap-2">
                               <MessageCircle className="w-4 h-4" />
                               Send Offer
                             </button>
@@ -284,8 +284,7 @@ function ProfessionalListing() {
                       </div>
                     </div>
                   </div>
-                )
-              })}
+              ))}
             </div>
 
             {/* Pagination */}
@@ -312,7 +311,7 @@ function ProfessionalListing() {
             )}
 
             {paginatedProfessionals.length === 0 && (
-              <div className="text-center py-12 animate-fade-in">
+              <div className="text-center py-12">
                 <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Search className="w-8 h-8 text-gray-400" />
                 </div>
@@ -327,11 +326,11 @@ function ProfessionalListing() {
       {/* Mobile Sidebar */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div className="fixed inset-0 bg-black bg-opacity-25 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
+          <div className="fixed inset-0 bg-gray-900/40" onClick={() => setSidebarOpen(false)} />
           <div className="fixed right-0 top-0 h-full w-64 bg-white shadow-lg">
             <div className="flex items-center justify-between p-4 border-b">
               <span className="font-semibold text-gray-900">Menu</span>
-              <button onClick={() => setSidebarOpen(false)} className="p-2 text-gray-600">
+              <button type="button" onClick={() => setSidebarOpen(false)} aria-label="Close navigation menu" className="p-2 text-gray-600 rounded-lg">
                 <X className="w-5 h-5" />
               </button>
             </div>

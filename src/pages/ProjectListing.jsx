@@ -1,24 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Filter, Clock, MapPin, Code, Palette, Briefcase, Shield, TrendingUp, Star } from 'lucide-react';
-import { AuthModal } from '../components';
+import { MagnifyingGlass as Search, Funnel as Filter, Clock, MapPin, Code, Palette, Briefcase, ShieldCheck as Shield, TrendUp as TrendingUp, Star } from '@phosphor-icons/react';
 
 function ProjectListing() {
-  const [authModal, setAuthModal] = useState({ isOpen: false, defaultTab: 'login' });
   const [filters, setFilters] = useState({
     category: 'all',
     stage: 'all',
     equity: 'all',
     search: ''
   });
-
-  const openAuthModal = (tab = 'login') => {
-    setAuthModal({ isOpen: true, defaultTab: tab });
-  };
-
-  const closeAuthModal = () => {
-    setAuthModal({ isOpen: false, defaultTab: 'login' });
-  };
 
   const projects = [
     {
@@ -154,25 +144,25 @@ function ProjectListing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link to="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-sky-500 flex items-center justify-center text-white font-bold text-sm">
+              <div className="w-8 h-8 rounded-lg bg-[#2F4A63] flex items-center justify-center text-white font-semibold text-sm">
                 S
               </div>
               <span className="text-lg sm:text-xl font-bold text-gray-900">SideStake</span>
             </Link>
             <div className="flex items-center gap-2 sm:gap-4">
-              <button 
-                onClick={() => openAuthModal('login')}
+              <Link
+                to="/login"
                 className="text-gray-600 hover:text-gray-900 font-medium text-sm sm:text-base"
               >
-                Login
-              </button>
-              <button 
-                onClick={() => openAuthModal('signup')}
-                className="bg-blue-600 text-white px-3 py-2 sm:px-4 rounded-lg hover:bg-blue-700 font-medium text-sm sm:text-base"
+                Sign in
+              </Link>
+              <Link
+                to="/signup"
+                className="bg-[#2F4A63] text-white px-3 py-2 sm:px-4 rounded-lg hover:bg-[#131B2B] font-medium text-sm sm:text-base"
               >
                 <span className="hidden sm:inline">Post Project</span>
                 <span className="sm:hidden">Post</span>
-              </button>
+              </Link>
             </div>
           </div>
         </div>
@@ -199,7 +189,7 @@ function ProjectListing() {
         <div className="grid lg:grid-cols-4 gap-6 lg:gap-8">
           {/* Filters Sidebar */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200 lg:sticky lg:top-24 animate-fade-in hover-lift">
+            <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 lg:sticky lg:top-24">
               <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
                 <Filter className="w-4 h-4" />
                 Filters
@@ -215,7 +205,7 @@ function ProjectListing() {
                     placeholder="Search projects..."
                     value={filters.search}
                     onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm"
+                    className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200 text-sm"
                   />
                 </div>
               </div>
@@ -228,7 +218,7 @@ function ProjectListing() {
                   <select
                     value={filters.category}
                     onChange={(e) => setFilters(prev => ({ ...prev, category: e.target.value }))}
-                    className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm"
+                    className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200 text-sm"
                   >
                     <option value="all">All Categories</option>
                     <option value="Frontend">Frontend</option>
@@ -246,7 +236,7 @@ function ProjectListing() {
                   <select
                     value={filters.stage}
                     onChange={(e) => setFilters(prev => ({ ...prev, stage: e.target.value }))}
-                    className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm"
+                    className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200 text-sm"
                   >
                     <option value="all">All Stages</option>
                     <option value="Idea">Idea</option>
@@ -261,7 +251,7 @@ function ProjectListing() {
                   <select
                     value={filters.equity}
                     onChange={(e) => setFilters(prev => ({ ...prev, equity: e.target.value }))}
-                    className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm"
+                    className="w-full p-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200 text-sm"
                   >
                     <option value="all">All Ranges</option>
                     <option value="low">0.1% - 0.15%</option>
@@ -290,18 +280,17 @@ function ProjectListing() {
           {/* Projects Grid */}
           <div className="lg:col-span-3">
             <div className="grid gap-4 sm:gap-6">
-              {filteredProjects.map((project, index) => {
+              {filteredProjects.map((project) => {
                 const Icon = project.icon;
                 return (
                   <div 
                     key={project.id} 
-                    className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200 hover:border-blue-200 animate-fade-in hover-lift hover-glow group"
-                    style={{ animationDelay: `${index * 100}ms` }}
+                    className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 hover:border-gray-300 transition-colors"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 gap-3 sm:gap-4">
                       <div className="flex items-start gap-3 sm:gap-4 flex-1">
-                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-50 rounded-xl flex items-center justify-center group-hover:bg-blue-100 transition-all duration-300 flex-shrink-0">
-                          <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600 group-hover:scale-110 transition-transform duration-300" />
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                          <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-gray-700" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-1">
@@ -328,7 +317,7 @@ function ProjectListing() {
                         </div>
                       </div>
                       <div className="text-left sm:text-right flex sm:flex-col items-center sm:items-end gap-2 sm:gap-0">
-                        <div className="text-lg font-bold text-blue-600">{project.equity}</div>
+                        <div className="text-lg font-bold text-[#2F4A63]">{project.equity}</div>
                         <div className="text-xs text-gray-500">{project.applicants} applicants</div>
                       </div>
                     </div>
@@ -345,7 +334,7 @@ function ProjectListing() {
                         )}
                         <span className={`text-xs px-2 py-1 rounded-full ${
                           project.stage === 'Idea' ? 'bg-orange-100 text-orange-700' :
-                          project.stage === 'MVP' ? 'bg-purple-100 text-purple-700' :
+                          project.stage === 'MVP' ? 'bg-[#CFEAE0]/50 text-[#131B2B]' :
                           'bg-emerald-100 text-emerald-700'
                         }`}>
                           {project.stage}
@@ -354,14 +343,14 @@ function ProjectListing() {
                           {project.category}
                         </span>
                         {project.tags.slice(0, 1).map(tag => (
-                          <span key={tag} className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-full">
+                          <span key={tag} className="text-xs bg-[#CFEAE0]/50 text-[#2F4A63] px-2 py-1 rounded-full">
                             {tag}
                           </span>
                         ))}
                       </div>
                       <Link
                         to={`/projects/${project.id}`}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm hover-glow self-start sm:self-auto"
+                        className="px-4 py-2 bg-[#2F4A63] text-white rounded-lg hover:bg-[#131B2B] font-medium text-sm self-start sm:self-auto"
                       >
                         <span className="hidden sm:inline">View Details</span>
                         <span className="sm:hidden">View</span>
@@ -373,9 +362,9 @@ function ProjectListing() {
             </div>
 
             {filteredProjects.length === 0 && (
-              <div className="text-center py-12 animate-fade-in">
-                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
-                  <Search className="w-8 h-8 text-gray-400" />
+              <div className="text-center py-12">
+                <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Search className="w-6 h-6 text-gray-500" />
                 </div>
                 <h3 className="text-lg font-medium text-gray-900 mb-2">No projects found</h3>
                 <p className="text-gray-600">Try adjusting your filters or search terms</p>
@@ -394,7 +383,7 @@ function ProjectListing() {
                     <button className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
                       Previous
                     </button>
-                    <button className="px-3 py-2 text-sm font-medium text-white bg-blue-600 border border-blue-600 rounded-lg">
+                    <button className="px-3 py-2 text-sm font-medium text-white bg-[#2F4A63] border border-blue-600 rounded-lg">
                       1
                     </button>
                     <button className="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-200 rounded-lg hover:bg-gray-50">
@@ -413,12 +402,6 @@ function ProjectListing() {
       
       {/* Bottom Padding */}
       <div className="pb-8"></div>
-
-      <AuthModal 
-        isOpen={authModal.isOpen}
-        onClose={closeAuthModal}
-        defaultTab={authModal.defaultTab}
-      />
     </div>
   );
 }

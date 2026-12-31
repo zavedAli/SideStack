@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Clock, DollarSign, Users, FileText, Calendar } from 'lucide-react'
+import { ArrowLeft, Clock, CurrencyDollar as DollarSign, Users, FileText, CalendarBlank as Calendar } from '@phosphor-icons/react'
 
 function PostProject() {
   const [formData, setFormData] = useState({
@@ -60,26 +60,28 @@ function PostProject() {
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Dashboard</span>
             </Link>
-            <Link to="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-sky-500 flex items-center justify-center text-white font-bold text-sm">
-                S
-              </div>
-              <span className="text-xl font-bold text-gray-900">SideStake</span>
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link to="/" className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-[#2F4A63] flex items-center justify-center text-white font-semibold text-sm">
+                  S
+                </div>
+                <span className="text-xl font-bold text-gray-900">SideStake</span>
+              </Link>
+            </div>
           </div>
         </div>
       </header>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
         {/* Page Header */}
-        <div className="mb-8 animate-fade-in">
+        <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Post a Weekend Project</h1>
           <p className="text-gray-600">Create a scoped project for weekend professionals to earn equity</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Basic Information */}
-          <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 shadow-sm border border-gray-200 animate-fade-in hover-lift">
+          <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 border border-gray-200">
             <h2 className="text-xl font-semibold text-gray-900 mb-6">Basic Information</h2>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
@@ -91,7 +93,7 @@ function PostProject() {
                   value={formData.title}
                   onChange={handleInputChange}
                   placeholder="e.g., Simple Analytics Dashboard"
-                  className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200"
                   required
                 />
               </div>
@@ -102,7 +104,7 @@ function PostProject() {
                   name="category"
                   value={formData.category}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200"
                   required
                 >
                   <option value="">Select category</option>
@@ -125,7 +127,7 @@ function PostProject() {
                     value={formData.equity}
                     onChange={handleInputChange}
                     placeholder="0.15%"
-                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200"
                     required
                   />
                 </div>
@@ -139,7 +141,7 @@ function PostProject() {
                     name="timeframe"
                     value={formData.timeframe}
                     onChange={handleInputChange}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200"
                     required
                   >
                     <option value="">Select timeframe</option>
@@ -160,7 +162,7 @@ function PostProject() {
                     value={formData.hours}
                     onChange={handleInputChange}
                     placeholder="8-12 hours"
-                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200"
                     required
                   />
                 </div>
@@ -175,14 +177,14 @@ function PostProject() {
                 onChange={handleInputChange}
                 rows={4}
                 placeholder="Describe your project in detail. What needs to be built? What's the scope? Keep it weekend-sized and specific."
-                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200"
                 required
               />
             </div>
           </div>
 
           {/* Requirements & Skills */}
-          <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 shadow-sm border border-gray-200 animate-fade-in hover-lift" style={{ animationDelay: '100ms' }}>
+          <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 border border-gray-200">
             <h2 className="text-xl font-semibold text-gray-900 mb-6">Requirements & Skills</h2>
             
             <div>
@@ -194,7 +196,7 @@ function PostProject() {
                     value={req}
                     onChange={(e) => handleArrayChange('requirements', index, e.target.value)}
                     placeholder="e.g., 2+ years React experience"
-                    className="flex-1 px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    className="flex-1 px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200"
                   />
                   {formData.requirements.length > 1 && (
                     <button
@@ -210,7 +212,7 @@ function PostProject() {
               <button
                 type="button"
                 onClick={() => addArrayItem('requirements')}
-                className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                className="text-[#2F4A63] hover:text-[#2F4A63] text-sm font-medium"
               >
                 + Add Requirement
               </button>
@@ -218,7 +220,7 @@ function PostProject() {
           </div>
 
           {/* Deliverables */}
-          <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 shadow-sm border border-gray-200 animate-fade-in hover-lift" style={{ animationDelay: '200ms' }}>
+          <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 border border-gray-200">
             <h2 className="text-xl font-semibold text-gray-900 mb-6">Deliverables</h2>
             
             <div>
@@ -230,7 +232,7 @@ function PostProject() {
                     value={deliverable}
                     onChange={(e) => handleArrayChange('deliverables', index, e.target.value)}
                     placeholder="e.g., Responsive dashboard with 3 chart types"
-                    className="flex-1 px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    className="flex-1 px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200"
                   />
                   {formData.deliverables.length > 1 && (
                     <button
@@ -246,7 +248,7 @@ function PostProject() {
               <button
                 type="button"
                 onClick={() => addArrayItem('deliverables')}
-                className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                className="text-[#2F4A63] hover:text-[#2F4A63] text-sm font-medium"
               >
                 + Add Deliverable
               </button>
@@ -254,7 +256,7 @@ function PostProject() {
           </div>
 
           {/* Timeline */}
-          <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 shadow-sm border border-gray-200 animate-fade-in hover-lift" style={{ animationDelay: '300ms' }}>
+          <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 border border-gray-200">
             <h2 className="text-xl font-semibold text-gray-900 mb-6">Timeline</h2>
             
             <div>
@@ -266,7 +268,7 @@ function PostProject() {
                   name="deadline"
                   value={formData.deadline}
                   onChange={handleInputChange}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#5B91A3] focus:border-transparent transition-all duration-200"
                   required
                 />
               </div>
@@ -274,7 +276,7 @@ function PostProject() {
           </div>
 
           {/* Submit */}
-          <div className="flex flex-col sm:flex-row justify-end gap-4 animate-fade-in" style={{ animationDelay: '400ms' }}>
+          <div className="flex flex-col sm:flex-row justify-end gap-4">
             <Link
               to="/dashboard/founder"
               className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors duration-200"
@@ -283,7 +285,7 @@ function PostProject() {
             </Link>
             <button
               type="submit"
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium hover-glow inline-flex items-center gap-2"
+              className="px-6 py-3 bg-[#2F4A63] text-white rounded-lg hover:bg-[#131B2B] font-medium inline-flex items-center gap-2"
             >
               <FileText className="w-4 h-4" />
               Post Project

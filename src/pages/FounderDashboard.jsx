@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Eye, Users, Clock, CheckCircle, AlertCircle, TrendingUp, Calendar, Edit, Trash2, Menu, X } from 'lucide-react';
+import { Plus, Eye, Users, Clock, CheckCircle, WarningCircle as AlertCircle, TrendUp as TrendingUp, CalendarBlank as Calendar, PencilSimple as Edit, Trash as Trash2, List as Menu, X } from '@phosphor-icons/react';
 
 function FounderDashboard() {
   const [activeTab, setActiveTab] = useState('projects');
@@ -75,7 +75,7 @@ function FounderDashboard() {
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <Link to="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-sky-500 flex items-center justify-center text-white font-bold text-sm">
+              <div className="w-8 h-8 rounded-lg bg-[#2F4A63] flex items-center justify-center text-white font-semibold text-sm">
                 S
               </div>
               <span className="text-xl font-bold text-gray-900">SideStake</span>
@@ -92,12 +92,14 @@ function FounderDashboard() {
                   Settings
                 </Link>
               </div>
-              <button className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-semibold text-sm">
+              <button className="w-8 h-8 bg-[#CFEAE0] rounded-full flex items-center justify-center text-[#2F4A63] font-semibold text-sm">
                 JD
               </button>
-              <button 
+              <button
+                type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="md:hidden p-2 text-gray-600 hover:text-gray-900"
+                aria-label="Open navigation menu"
+                className="md:hidden p-2 text-gray-600 hover:text-gray-900 rounded-lg"
               >
                 <Menu className="w-5 h-5" />
               </button>
@@ -108,44 +110,44 @@ function FounderDashboard() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
         {/* Page Header */}
-        <div className="mb-8 animate-fade-in">
+        <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Founder Dashboard</h1>
           <p className="text-gray-600">Manage your weekend projects and equity collaborations</p>
         </div>
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 lg:gap-6 mb-6 sm:mb-8">
-          <div className="bg-white rounded-xl p-3 sm:p-4 lg:p-6 shadow-sm border border-gray-200 animate-fade-in hover-lift">
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200">
             <div className="text-2xl font-bold text-gray-900 mb-1">{stats.totalProjects}</div>
             <div className="text-sm text-gray-600">Total Projects</div>
           </div>
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 animate-fade-in hover-lift" style={{ animationDelay: '100ms' }}>
-            <div className="text-2xl font-bold text-blue-600 mb-1">{stats.activeProjects}</div>
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200">
+            <div className="text-2xl font-bold text-[#2F4A63] mb-1">{stats.activeProjects}</div>
             <div className="text-sm text-gray-600">Active Projects</div>
           </div>
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 animate-fade-in hover-lift" style={{ animationDelay: '200ms' }}>
-            <div className="text-2xl font-bold text-green-600 mb-1">{stats.completedProjects}</div>
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200">
+            <div className="text-2xl font-bold text-green-700 mb-1">{stats.completedProjects}</div>
             <div className="text-sm text-gray-600">Completed</div>
           </div>
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 animate-fade-in hover-lift" style={{ animationDelay: '300ms' }}>
-            <div className="text-2xl font-bold text-purple-600 mb-1">{stats.totalEquityGiven}</div>
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200">
+            <div className="text-2xl font-bold text-gray-900 mb-1">{stats.totalEquityGiven}</div>
             <div className="text-sm text-gray-600">Equity Given</div>
           </div>
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 animate-fade-in hover-lift" style={{ animationDelay: '400ms' }}>
-            <div className="text-2xl font-bold text-orange-600 mb-1">{stats.totalApplicants}</div>
+          <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200">
+            <div className="text-2xl font-bold text-gray-900 mb-1">{stats.totalApplicants}</div>
             <div className="text-sm text-gray-600">Total Applicants</div>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 animate-fade-in" style={{ animationDelay: '500ms' }}>
+        <div className="bg-white rounded-xl border border-gray-200">
           <div className="border-b border-gray-200">
             <nav className="flex space-x-4 sm:space-x-8 px-4 sm:px-6 overflow-x-auto">
               <button
                 onClick={() => setActiveTab('projects')}
                 className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 ${
                   activeTab === 'projects'
-                    ? 'border-blue-500 text-blue-600'
+                    ? 'border-[#2F4A63] text-[#2F4A63]'
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
@@ -155,7 +157,7 @@ function FounderDashboard() {
                 onClick={() => setActiveTab('collaborators')}
                 className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 ${
                   activeTab === 'collaborators'
-                    ? 'border-blue-500 text-blue-600'
+                    ? 'border-[#2F4A63] text-[#2F4A63]'
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
@@ -171,7 +173,7 @@ function FounderDashboard() {
                   <h2 className="text-lg font-semibold text-gray-900">Your Projects</h2>
                   <Link
                     to="/post-project"
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm hover-glow inline-flex items-center gap-2"
+                    className="px-4 py-2 bg-[#2F4A63] text-white rounded-lg hover:bg-[#131B2B] font-medium text-sm inline-flex items-center gap-2"
                   >
                     <Plus className="w-4 h-4" />
                     Post New Project
@@ -179,8 +181,8 @@ function FounderDashboard() {
                 </div>
 
                 <div className="space-y-4">
-                  {projects.map((project, index) => (
-                    <div key={project.id} className="border border-gray-200 rounded-lg p-4 sm:p-6 hover:border-blue-200 transition-all duration-200 hover-lift" style={{ animationDelay: `${index * 100}ms` }}>
+                  {projects.map((project) => (
+                    <div key={project.id} className="border border-gray-200 rounded-lg p-4 sm:p-6 hover:border-gray-300 transition-colors">
                       <div className="flex items-start justify-between mb-4">
                         <div>
                           <h3 className="text-lg font-semibold text-gray-900 mb-1">{project.title}</h3>
@@ -200,9 +202,9 @@ function FounderDashboard() {
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="text-lg font-bold text-blue-600">{project.equity}</span>
+                          <span className="text-lg font-bold text-[#2F4A63]">{project.equity}</span>
                           <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                            project.status === 'active' ? 'bg-blue-100 text-blue-700' :
+                            project.status === 'active' ? 'bg-[#CFEAE0] text-[#2F4A63]' :
                             project.status === 'in_progress' ? 'bg-yellow-100 text-yellow-700' :
                             'bg-green-100 text-green-700'
                           }`}>
@@ -226,10 +228,10 @@ function FounderDashboard() {
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <button className="p-2 text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                          <button type="button" aria-label={`Edit ${project.title}`} className="p-2 text-gray-500 hover:text-gray-900 rounded-lg transition-colors">
                             <Edit className="w-4 h-4" />
                           </button>
-                          <button className="p-2 text-gray-400 hover:text-red-600 transition-colors duration-200">
+                          <button type="button" aria-label={`Delete ${project.title}`} className="p-2 text-gray-500 hover:text-red-700 rounded-lg transition-colors">
                             <Trash2 className="w-4 h-4" />
                           </button>
                           <Link
@@ -256,10 +258,10 @@ function FounderDashboard() {
 
                 <div className="space-y-4">
                   {collaborators.map((collaborator, index) => (
-                    <div key={index} className="border border-gray-200 rounded-lg p-6 hover:border-blue-200 transition-all duration-200 hover-lift" style={{ animationDelay: `${index * 100}ms` }}>
+                    <div key={index} className="border border-gray-200 rounded-lg p-6 hover:border-gray-300 transition-colors">
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-start gap-4">
-                          <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-semibold">
+                          <div className="w-12 h-12 bg-[#CFEAE0] rounded-full flex items-center justify-center text-[#2F4A63] font-semibold">
                             {collaborator.name.split(' ').map(n => n[0]).join('')}
                           </div>
                           <div>
@@ -269,7 +271,7 @@ function FounderDashboard() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-lg font-bold text-blue-600 mb-1">{collaborator.equity}</div>
+                          <div className="text-lg font-bold text-[#2F4A63] mb-1">{collaborator.equity}</div>
                           <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                             collaborator.status === 'active' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'
                           }`}>
@@ -285,14 +287,14 @@ function FounderDashboard() {
                         </div>
                         <div className="w-full bg-gray-200 rounded-full h-2">
                           <div 
-                            className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                            className="bg-[#2F4A63] h-2 rounded-full transition-all duration-300"
                             style={{ width: `${collaborator.progress}%` }}
                           ></div>
                         </div>
                       </div>
 
                       <div className="flex justify-end">
-                        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+                        <button className="px-4 py-2 bg-[#2F4A63] text-white rounded-lg hover:bg-[#2F4A63] font-medium text-sm">
                           {collaborator.status === 'active' ? 'Mark Complete' : 'View Details'}
                         </button>
                       </div>
@@ -308,11 +310,11 @@ function FounderDashboard() {
       {/* Mobile Sidebar */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div className="fixed inset-0 bg-black bg-opacity-25 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
+          <div className="fixed inset-0 bg-gray-900/40" onClick={() => setSidebarOpen(false)} />
           <div className="fixed right-0 top-0 h-full w-64 bg-white shadow-lg">
             <div className="flex items-center justify-between p-4 border-b">
               <span className="font-semibold text-gray-900">Menu</span>
-              <button onClick={() => setSidebarOpen(false)} className="p-2 text-gray-600">
+              <button type="button" onClick={() => setSidebarOpen(false)} aria-label="Close navigation menu" className="p-2 text-gray-600 rounded-lg">
                 <X className="w-5 h-5" />
               </button>
             </div>

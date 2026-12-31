@@ -1,839 +1,601 @@
-import { useState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Search,
-  Handshake,
-  TrendingUp,
-  Users,
-  Target,
-  Shield,
-  Star,
-  Briefcase,
-  Code,
-  Palette,
-  Clock
-} from 'lucide-react';
-import { AuthModal } from '../components';
+import { ArrowRight, ArrowUpRight, MagnifyingGlass as Search, X } from '@phosphor-icons/react';
+import Parallax from '../components/ui/Parallax';
+import Reveal from '../components/ui/Reveal';
+import HeroIllustration from '../components/ui/HeroIllustration';
+import DottedWavesBackground from '../components/ui/DottedWavesBackground';;
+
+const allProjects = [
+  {
+    id: 1,
+    name: 'Analytics dashboard MVP',
+    company: 'DataFlow',
+    category: 'Frontend',
+    stage: 'MVP',
+    hours: '12–16 hrs',
+    time: '2–3 weekends',
+    equity: '0.20%',
+    skills: ['React', 'Charts', 'Auth']
+  },
+  {
+    id: 2,
+    name: 'Brand & landing page kit',
+    company: 'GreenTech Solutions',
+    category: 'Design',
+    stage: 'Idea',
+    hours: '8–10 hrs',
+    time: '1–2 weekends',
+    equity: '0.15%',
+    skills: ['Figma', 'Logo', 'Landing Page']
+  },
+  {
+    id: 3,
+    name: 'Outbound email pipeline',
+    company: 'B2B Connect',
+    category: 'Operations',
+    stage: 'Revenue',
+    hours: '6–8 hrs',
+    time: '1 weekend',
+    equity: '0.25%',
+    skills: ['ConvertKit', 'Automation', 'Email']
+  },
+  {
+    id: 4,
+    name: 'JWT auth implementation',
+    company: 'FinanceAI',
+    category: 'Backend',
+    stage: 'MVP',
+    hours: '10–14 hrs',
+    time: '2 weekends',
+    equity: '0.18%',
+    skills: ['Node.js', 'JWT', 'Security']
+  },
+  {
+    id: 5,
+    name: 'Product event tracking',
+    company: 'SaaS Starter',
+    category: 'Analytics',
+    stage: 'MVP',
+    hours: '6–8 hrs',
+    time: '1 weekend',
+    equity: '0.12%',
+    skills: ['Mixpanel', 'Events', 'Funnels']
+  },
+  {
+    id: 6,
+    name: 'React Native wireframe',
+    company: 'HealthTracker',
+    category: 'Mobile',
+    stage: 'Idea',
+    hours: '12–15 hrs',
+    time: '2 weekends',
+    equity: '0.16%',
+    skills: ['React Native', 'Prototype']
+  }
+];
+
+const categories = ['All', 'Frontend', 'Design', 'Backend', 'Operations', 'Analytics', 'Mobile'];
+
+const scopeOptions = [
+  {
+    id: 'weekend',
+    title: '1 weekend',
+    hours: '6–8 hours',
+    equity: '0.15%',
+    splits: [
+      { step: 'Initial draft & review', share: '50%', pct: '0.075%' },
+      { step: 'Final delivery & handoff', share: '50%', pct: '0.075%' }
+    ]
+  },
+  {
+    id: 'two-weekends',
+    title: '2 weekends',
+    hours: '10–14 hours',
+    equity: '0.25%',
+    splits: [
+      { step: 'Core structure & setup', share: '40%', pct: '0.100%' },
+      { step: 'Primary feature build', share: '40%', pct: '0.100%' },
+      { step: 'QA polish & sign-off', share: '20%', pct: '0.050%' }
+    ]
+  },
+  {
+    id: 'three-weekends',
+    title: '3 weekends',
+    hours: '14–16 hours',
+    equity: '0.40%',
+    splits: [
+      { step: 'Architecture & scope lock', share: '30%', pct: '0.120%' },
+      { step: 'Core implementation', share: '40%', pct: '0.160%' },
+      { step: 'Testing & documentation', share: '30%', pct: '0.120%' }
+    ]
+  }
+];
 
 function LandingPage() {
-  const [authModal, setAuthModal] = useState({ isOpen: false, defaultTab: 'login' });
+  const [query, setQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedScope, setSelectedScope] = useState('two-weekends');
+  const [isScrolled, setIsScrolled] = useState(false);
 
-  const openAuthModal = (tab = 'login') => {
-    setAuthModal({ isOpen: true, defaultTab: tab });
-  };
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  const closeAuthModal = () => {
-    setAuthModal({ isOpen: false, defaultTab: 'login' });
-  };
+  const filteredProjects = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return allProjects.filter((p) => {
+      const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
+      if (!q) return matchesCat;
+      const haystack = `${p.name} ${p.company} ${p.category} ${p.stage} ${p.skills.join(' ')}`.toLowerCase();
+      return matchesCat && q.split(/\s+/).every((term) => haystack.includes(term));
+    });
+  }, [query, selectedCategory]);
+
+  const activeScope = scopeOptions.find((o) => o.id === selectedScope) || scopeOptions[1];
+
+  const categoryCounts = useMemo(() => {
+    const counts = { All: allProjects.length };
+    for (const p of allProjects) {
+      counts[p.category] = (counts[p.category] || 0) + 1;
+    }
+    return counts;
+  }, []);
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Navigation */}
-      <nav className="bg-white/95 backdrop-blur-sm border-b border-gray-100 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16 sm:h-20">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-sky-500 flex items-center justify-center text-white font-bold text-sm sm:text-base">
+    <div className="min-h-screen bg-white text-[#131B2B] overflow-x-clip">
+      {/* Header: transparent over hero dots at top, crisp white once scrolled */}
+      <header
+        className={`fixed top-0 inset-x-0 z-40 border-b transition-colors duration-200 ${
+          isScrolled
+            ? 'bg-white/95 border-slate-200'
+            : 'bg-transparent border-transparent'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-10">
+            <Link to="/" className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-md bg-[#131B2B] text-[#CFEAE0] flex items-center justify-center font-display font-bold text-xs">
                 S
               </div>
-              <div className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
+              <span className="font-display text-[17px] font-bold tracking-tight text-[#131B2B]">
                 SideStake
-              </div>
-            </div>
-            <div className="flex items-center space-x-3 sm:space-x-8">
-              <button 
-                onClick={() => openAuthModal('login')}
-                className="text-gray-600 hover:text-gray-900 font-medium text-sm sm:text-base"
-              >
-                Login
-              </button>
-              <button 
-                onClick={() => openAuthModal('signup')}
-                className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 sm:px-6 sm:py-2.5 rounded-xl hover:shadow-lg transition-all duration-200 font-medium text-sm sm:text-base"
-              >
-                Post project
-              </button>
-            </div>
+              </span>
+            </Link>
+
+            <nav aria-label="Primary" className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-700">
+              <Link to="/projects" className="hover:text-[#131B2B] transition-colors">
+                Find projects
+              </Link>
+              <Link to="/professionals" className="hover:text-[#131B2B] transition-colors">
+                Find talent
+              </Link>
+              <Link to="/dashboard/founder" className="hover:text-[#131B2B] transition-colors">
+                Founder dashboard
+              </Link>
+              <Link to="/dashboard/professional" className="hover:text-[#131B2B] transition-colors">
+                Pro dashboard
+              </Link>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-3 sm:gap-4">
+            <Link
+              to="/login"
+              className="text-sm font-medium text-slate-700 hover:text-[#131B2B] transition-colors"
+            >
+              Sign in
+            </Link>
+            <Link
+              to="/signup"
+              className="px-4 py-2 bg-[#2F4A63] text-white text-sm font-medium rounded-lg hover:bg-[#131B2B] transition-colors"
+            >
+              Create account
+            </Link>
           </div>
         </div>
-      </nav>
+      </header>
 
-      {/* Hero Section - Split Layout */}
-      <section className="relative pt-8 pb-16 min-h-screen flex items-center overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/30 to-white">
-        {/* Overlay Pattern */}
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse"></div>
-          <div className="absolute top-40 right-10 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse" style={{ animationDelay: '2s' }}></div>
-          <div className="absolute bottom-20 left-1/2 w-72 h-72 bg-pink-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse" style={{ animationDelay: '4s' }}></div>
-        </div>
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
-            {/* Left: Content */}
-            <div className="space-y-4 sm:space-y-6 animate-slide-in-left text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-full text-xs font-medium text-blue-700">
-                <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></div>
-                <span className="hidden sm:inline">Now live: 47+ weekend projects available</span>
-                <span className="sm:hidden">47+ live projects</span>
-              </div>
-              
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 leading-tight">
-                Weekend work.
-                <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 bg-clip-text text-transparent block">
-                  Tiny stake. Real upside.
-                </span>
+      {/* Hero: Wellfound-inspired balanced 12-column search + light Dotted Waves */}
+      <section className="relative overflow-hidden bg-white">
+        <DottedWavesBackground className="absolute inset-0" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-white via-white/75 to-transparent"
+        />
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pt-28 pb-20 sm:pt-32 sm:pb-24">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left: Headline, Search & Category Filters */}
+            <Parallax speed={-14} className="lg:col-span-7">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-extrabold text-[#131B2B] tracking-[-0.04em] leading-[1.06]">
+                Find weekend startup projects. See equity and scope upfront.
               </h1>
-              
-              <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-lg mx-auto lg:mx-0">
-                SideStake connects founders with weekend professionals for
-                scoped projects paid in small slices of equity instead of cash.
+
+              <p className="mt-5 text-base sm:text-lg text-slate-700 leading-relaxed max-w-xl">
+                SideStake connects bootstrapped founders with working professionals for
+                6–16 hour deliverables paid in fixed 0.1–0.5% equity stakes.
               </p>
-              
-              {/* Stats Bar */}
-              <div className="flex items-center justify-center lg:justify-start gap-4 sm:gap-6 py-2">
-                <div className="text-center">
-                  <div className="text-lg sm:text-xl font-bold text-gray-900">0.1-0.5%</div>
-                  <div className="text-xs text-gray-600">Typical equity</div>
+
+              {/* Forgiving Search Bar inside Hero */}
+              <div className="mt-8 bg-white border border-slate-300 rounded-xl p-2 shadow-[0_12px_32px_-16px_rgba(19,27,43,0.18)] flex flex-col sm:flex-row gap-2">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-slate-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <label htmlFor="hero-search" className="sr-only">
+                    Search projects by skill, title, or company
+                  </label>
+                  <input
+                    id="hero-search"
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search by skill, role, or startup (e.g., React, Figma, JWT)"
+                    className="w-full pl-10 pr-9 py-3 text-sm text-[#131B2B] placeholder:text-slate-600 rounded-lg focus:outline-none"
+                  />
+                  {query && (
+                    <button
+                      type="button"
+                      onClick={() => setQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-600 hover:text-[#131B2B] rounded"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
-                <div className="text-center">
-                  <div className="text-lg sm:text-xl font-bold text-gray-900">6-16h</div>
-                  <div className="text-xs text-gray-600">Weekend hours</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-lg sm:text-xl font-bold text-gray-900">$29</div>
-                  <div className="text-xs text-gray-600">Success fee</div>
-                </div>
+
+                <Link
+                  to="/projects"
+                  className="px-5 py-3 bg-[#2F4A63] text-white font-semibold rounded-lg hover:bg-[#131B2B] transition-colors text-sm inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                >
+                  Explore marketplace
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3 w-full">
+              {/* Category filter strip */}
+              <div className="mt-4 flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter by category">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedCategory === cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                      selectedCategory === cat
+                        ? 'bg-[#131B2B] text-white border-[#131B2B]'
+                        : 'bg-white text-slate-700 border-slate-300 hover:border-[#2F4A63]'
+                    }`}
+                  >
+                    {cat}{' '}
+                    <span className={selectedCategory === cat ? 'text-[#CFEAE0]' : 'text-slate-600'}>
+                      {categoryCounts[cat] || 0}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </Parallax>
+
+            {/* Right: Vector Illustration */}
+            <Parallax speed={18} speedX={12} className="lg:col-span-5">
+              <HeroIllustration />
+            </Parallax>
+          </div>
+        </div>
+      </section>
+
+      {/* Live Filtered Project Feed (Wellfound-style density & clarity) */}
+      <section className="py-16 sm:py-20 bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-4 mb-6">
+            <div>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#131B2B] tracking-tight">
+                Open weekend scopes
+              </h2>
+              <p className="text-sm text-slate-600 mt-1">
+                Showing {filteredProjects.length} of {allProjects.length} listings · $0 to apply
+              </p>
+            </div>
+            {(query || selectedCategory !== 'All') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setSelectedCategory('All');
+                }}
+                className="text-sm font-semibold text-[#2F4A63] hover:text-[#131B2B]"
+              >
+                Reset filters
+              </button>
+            )}
+          </div>
+
+          {filteredProjects.length > 0 ? (
+            <div className="border-t border-slate-200 divide-y divide-slate-200">
+              {filteredProjects.map((p) => (
                 <Link
-                  to="/dashboard/founder"
-                  className="flex-1 px-4 sm:px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-xl hover:shadow-xl transition-all duration-200 inline-flex items-center justify-center gap-2 text-sm sm:text-base"
+                  key={p.id}
+                  to={`/projects/${p.id}`}
+                  className="group py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#F7FAFB] px-3 -mx-3 rounded-lg transition-colors"
                 >
-                  I&apos;m a founder
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h3 className="font-display text-base sm:text-lg font-bold text-[#131B2B] group-hover:text-[#2F4A63] transition-colors">
+                        {p.name}
+                      </h3>
+                      <span className="text-xs font-medium px-2 py-0.5 rounded bg-[#CFEAE0]/70 text-[#131B2B]">
+                        {p.stage}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-600">
+                      <span className="font-medium text-slate-800">{p.company}</span>
+                      <span>·</span>
+                      <span>{p.category}</span>
+                      <span>·</span>
+                      <span>{p.time} ({p.hours})</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between sm:justify-end gap-6 flex-shrink-0">
+                    <div className="sm:text-right">
+                      <div className="font-display text-lg font-extrabold text-[#2F4A63] tabular-nums">
+                        {p.equity}
+                      </div>
+                      <div className="text-xs text-slate-600">fixed equity</div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#131B2B] group-hover:text-[#2F4A63]">
+                      View
+                      <ArrowUpRight className="w-4 h-4" />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="border border-slate-200 rounded-xl p-10 text-center bg-slate-50">
+              <p className="text-sm font-semibold text-[#131B2B]">No matching projects</p>
+              <p className="text-xs text-slate-600 mt-1">
+                Try a different keyword (like React, Figma, or Email) or clear your filters.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setSelectedCategory('All');
+                }}
+                className="mt-4 px-4 py-2 text-xs font-semibold bg-[#2F4A63] text-white rounded-lg hover:bg-[#131B2B]"
+              >
+                Show all projects
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Bifurcated Two-Sided Split (Wellfound's signature Founders vs Talent band) */}
+      <section className="grid lg:grid-cols-2 border-b border-slate-200">
+        {/* Founders */}
+        <div className="bg-white px-6 sm:px-12 lg:px-16 py-16 lg:py-24 border-b lg:border-b-0 lg:border-r border-slate-200 flex justify-end">
+          <Parallax speed={-10} speedX={-10} className="w-full max-w-lg">
+            <Reveal>
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#2F4A63] mb-3">
+                For founders
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#131B2B] tracking-[-0.03em] leading-tight">
+                Ship a milestone without spending runway.
+              </h2>
+              <p className="text-sm sm:text-base text-slate-700 mt-4 leading-relaxed">
+                Define a 6–16 hour deliverable, set a fixed equity slice upfront, and
+                work directly with engineers, designers, and operators who want product upside.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-4">
+                <Link
+                  to="/post-project"
+                  className="px-5 py-3 bg-[#2F4A63] text-white font-semibold rounded-lg hover:bg-[#131B2B] transition-colors text-sm"
+                >
+                  Post a project
+                </Link>
+                <Link
+                  to="/professionals"
+                  className="text-sm font-semibold text-[#131B2B] hover:text-[#2F4A63] inline-flex items-center gap-1"
+                >
+                  Browse talent
                   <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+              <p className="text-xs text-slate-600 mt-4">
+                $0 to list · $29 flat fee only after milestone sign-off
+              </p>
+            </Reveal>
+          </Parallax>
+        </div>
+
+        {/* Weekend Professionals */}
+        <div className="bg-[#131B2B] text-white px-6 sm:px-12 lg:px-16 py-16 lg:py-24 flex justify-start">
+          <Parallax speed={12} speedX={10} className="w-full max-w-lg">
+            <Reveal delay={60}>
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#CFEAE0] mb-3">
+                For weekend pros
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-[-0.03em] leading-tight">
+                Turn focused weekends into startup equity.
+              </h2>
+              <p className="text-sm sm:text-base text-[#CFEAE0]/85 mt-4 leading-relaxed">
+                Keep your day job. Pick scopes that fit your stack and schedule,
+                confirm milestone splits before writing code, and track every stake in one ledger.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-4">
+                <Link
+                  to="/signup"
+                  className="px-5 py-3 bg-[#CFEAE0] text-[#131B2B] font-semibold rounded-lg hover:bg-white transition-colors text-sm"
+                >
+                  Create pro profile
                 </Link>
                 <Link
                   to="/dashboard/professional"
-                  className="flex-1 px-4 sm:px-6 py-3 bg-white text-blue-600 border-2 border-blue-200 font-semibold rounded-xl hover:border-blue-300 hover:shadow-lg transition-all duration-200 inline-flex items-center justify-center gap-2 text-sm sm:text-base"
+                  className="text-sm font-semibold text-white hover:text-[#CFEAE0] inline-flex items-center gap-1"
                 >
-                  I&apos;m a weekend pro
+                  View pro dashboard
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
-
-              {/* Trust Bar */}
-              <div className="pt-3">
-                <p className="text-xs text-gray-500 mb-3">
-                  Built for bootstrapped founders and ambitious builders with a day job
-                </p>
-                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-xs text-gray-500">
-                  <span className="px-2 py-1 rounded-full bg-white border border-gray-100">
-                    No full-time commitments
-                  </span>
-                  <span className="px-2 py-1 rounded-full bg-white border border-gray-100">
-                    Clear equity
-                  </span>
-                  <span className="px-2 py-1 rounded-full bg-white border border-gray-100">
-                    Milestone-driven
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right: UI Mock */}
-            <div className="relative animate-slide-in-right mt-8 lg:mt-0">
-              {/* Floating Elements - Hidden on mobile */}
-              <div className="hidden sm:block absolute -top-4 -right-4 w-16 sm:w-20 h-16 sm:h-20 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl opacity-20 animate-pulse"></div>
-              <div className="hidden sm:block absolute -bottom-6 -left-6 w-12 sm:w-16 h-12 sm:h-16 bg-gradient-to-br from-green-400 to-blue-500 rounded-xl opacity-20 animate-pulse" style={{ animationDelay: '1s' }}></div>
-              
-              <div className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 lg:p-8 border border-gray-100 hover-lift hover-glow relative z-10">
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-                        <Briefcase className="w-4 h-4 text-white" />
-                      </div>
-                      <h3 className="font-semibold text-gray-900">
-                        Weekend gigs board
-                      </h3>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                      <span className="text-xs text-gray-500">
-                        47 live projects
-                      </span>
-                    </div>
-                  </div>
-                  <div className="space-y-4">
-                    <div className="p-4 border border-gray-100 rounded-xl hover:shadow-md transition-all duration-200 hover:border-blue-200 group">
-                      <div className="flex justify-between items-start mb-2">
-                        <div className="flex items-start gap-3">
-                          <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center group-hover:bg-blue-100 transition-colors">
-                            <Code className="w-4 h-4 text-blue-600" />
-                          </div>
-                          <div>
-                            <h4 className="font-medium text-gray-900">
-                              SaaS Landing Revamp
-                            </h4>
-                            <p className="text-xs text-gray-500">
-                              ~10–12 weekend hours
-                            </p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <span className="text-sm font-bold text-blue-600">
-                            0.25%
-                          </span>
-                          <p className="text-xs text-gray-500">equity</p>
-                        </div>
-                      </div>
-                      <p className="text-sm text-gray-600 mb-3 ml-11">
-                        Need React dev to redesign marketing site and hook basic
-                        analytics.
-                      </p>
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs ml-11">
-                        <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full flex items-center gap-1 whitespace-nowrap">
-                          <Clock className="w-3 h-3" />
-                          <span className="hidden sm:inline">Weekend scope</span>
-                          <span className="sm:hidden">Weekend</span>
-                        </span>
-                        <span className="bg-gray-100 text-gray-700 px-2 py-1 rounded-full whitespace-nowrap">
-                          <span className="hidden sm:inline">Frontend • SaaS</span>
-                          <span className="sm:hidden">Frontend</span>
-                        </span>
-                        <span className="bg-orange-100 text-orange-700 px-2 py-1 rounded-full whitespace-nowrap">
-                          <span className="hidden sm:inline">MVP stage</span>
-                          <span className="sm:hidden">MVP</span>
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="p-4 border border-gray-100 rounded-xl hover:shadow-md transition-all duration-200 hover:border-purple-200 group">
-                      <div className="flex justify-between items-start mb-2">
-                        <div className="flex items-start gap-3">
-                          <div className="w-8 h-8 bg-purple-50 rounded-lg flex items-center justify-center group-hover:bg-purple-100 transition-colors">
-                            <Palette className="w-4 h-4 text-purple-600" />
-                          </div>
-                          <div>
-                            <h4 className="font-medium text-gray-900">
-                              Brand kit for AI tool
-                            </h4>
-                            <p className="text-xs text-gray-500">
-                              ~6–8 weekend hours
-                            </p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <span className="text-sm font-bold text-purple-600">
-                            0.15%
-                          </span>
-                          <p className="text-xs text-gray-500">equity</p>
-                        </div>
-                      </div>
-                      <p className="text-sm text-gray-600 mb-3 ml-11">
-                        Looking for a designer to create logo, color system,
-                        and basic style guide.
-                      </p>
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs ml-11">
-                        <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full flex items-center gap-1 whitespace-nowrap">
-                          <Clock className="w-3 h-3" />
-                          <span className="hidden sm:inline">Weekend scope</span>
-                          <span className="sm:hidden">Weekend</span>
-                        </span>
-                        <span className="bg-purple-100 text-purple-700 px-2 py-1 rounded-full whitespace-nowrap">
-                          <span className="hidden sm:inline">Design • Brand</span>
-                          <span className="sm:hidden">Design</span>
-                        </span>
-                        <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full whitespace-nowrap">
-                          <span className="hidden sm:inline">Idea stage</span>
-                          <span className="sm:hidden">Idea</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t border-gray-100">
-                    <Link
-                      to="/projects"
-                      className="w-full py-2.5 sm:py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:shadow-lg transition-all duration-200 font-medium text-center block text-sm sm:text-base hover-glow"
-                    >
-                      <span className="hidden sm:inline">Browse all 47 weekend stakes →</span>
-                      <span className="sm:hidden">Browse stakes →</span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+              <p className="text-xs text-[#CFEAE0]/75 mt-4">
+                Direct founder contact · No recurring subscription
+              </p>
+            </Reveal>
+          </Parallax>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section className="py-24 bg-white relative overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl"></div>
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl"></div>
-        </div>
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center mb-12 sm:mb-16 lg:mb-20">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 border border-blue-200 rounded-full text-sm font-medium text-blue-700 mb-6">
-              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-              Simple 3-step process
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-              How SideStake works
-            </h2>
-            <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto">
-              Scoped weekend projects. Tiny equity stakes. Clear agreements. No ongoing commitments.
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 lg:gap-12 relative">
-            {/* Connection Lines - Hidden on mobile */}
-            <div className="hidden lg:block absolute top-20 left-1/3 right-1/3 h-0.5 bg-gradient-to-r from-blue-200 via-purple-200 to-blue-200"></div>
-            
-            <div className="text-center group relative sm:col-span-1">
-              <div className="relative">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 sm:mb-6 group-hover:shadow-xl transition-all duration-300 hover-lift">
-                  <Search className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
-                </div>
-                <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 w-5 h-5 sm:w-6 sm:h-6 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-xs sm:text-sm">
-                  1
-                </div>
-              </div>
-              <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2 sm:mb-3">
-                Post or find scoped gigs
-              </h3>
-              <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                Founders define clear weekend-sized projects (6-16 hours). Pros browse and pick what fits their skills and schedule.
+      {/* Interactive Scope & Equity Breakdown (Upfront terms) */}
+      <section className="py-20 sm:py-28 bg-[#F3F7F6] border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            <div className="lg:col-span-5">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#131B2B] tracking-[-0.03em]">
+                Preview typical equity splits.
+              </h2>
+              <p className="text-sm sm:text-base text-slate-700 mt-3 leading-relaxed">
+                Pick a weekend scope to see milestone vesting splits and the full fee breakdown upfront.
               </p>
-              <div className="mt-3 sm:mt-4 text-xs sm:text-sm text-blue-600 font-medium">
-                • Clear scope & deliverables
-              </div>
-            </div>
 
-            <div className="text-center group relative sm:col-span-1">
-              <div className="relative">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center mx-auto mb-4 sm:mb-6 group-hover:shadow-xl transition-all duration-300 hover-lift">
-                  <Handshake className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
-                </div>
-                <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 w-5 h-5 sm:w-6 sm:h-6 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-bold text-xs sm:text-sm">
-                  2
-                </div>
-              </div>
-              <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2 sm:mb-3">
-                Lock in a tiny stake
-              </h3>
-              <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                Agree on a small fixed equity slice (0.1-0.5%) tied to specific milestones and deliverables.
-              </p>
-              <div className="mt-3 sm:mt-4 text-xs sm:text-sm text-purple-600 font-medium">
-                • Milestone-based vesting
-              </div>
-            </div>
-
-            <div className="text-center group relative sm:col-span-2 lg:col-span-1">
-              <div className="relative">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-green-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 sm:mb-6 group-hover:shadow-xl transition-all duration-300 hover-lift">
-                  <TrendingUp className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
-                </div>
-                <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 w-5 h-5 sm:w-6 sm:h-6 bg-green-100 rounded-full flex items-center justify-center text-green-600 font-bold text-xs sm:text-sm">
-                  3
-                </div>
-              </div>
-              <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2 sm:mb-3">
-                Ship and earn ownership
-              </h3>
-              <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                Complete the project, get it approved, and your equity stake vests automatically. $29 success fee applies.
-              </p>
-              <div className="mt-3 sm:mt-4 text-xs sm:text-sm text-green-600 font-medium">
-                • Automatic equity vesting
-              </div>
-            </div>
-          </div>
-          
-          {/* Bottom CTA */}
-          <div className="text-center mt-12 sm:mt-16">
-            <Link
-              to="/projects"
-              className="inline-flex items-center gap-2 px-4 sm:px-6 lg:px-8 py-3 sm:py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm sm:text-base lg:text-lg font-semibold rounded-xl hover:shadow-xl transition-all duration-200 hover-glow"
-            >
-              <span className="hidden sm:inline">See live weekend projects</span>
-              <span className="sm:hidden">See projects</span>
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Two Personas Section */}
-      <section className="py-24 bg-gradient-to-br from-gray-50 to-blue-50/30">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12">
-            {/* For Founders */}
-            <div className="bg-white rounded-2xl p-10 shadow-lg animate-fade-in hover-lift hover-glow">
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mb-6">
-                <Target className="w-8 h-8 text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-6">
-                For founders
-              </h3>
-              <ul className="space-y-4 mb-8">
-                <li className="flex items-start gap-3">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                  <span className="text-gray-700">
-                    Ship critical tasks without burning cash – pay with tiny
-                    equity stakes.
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                  <span className="text-gray-700">
-                    Attract high-skill builders who are curious about your
-                    vision.
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                  <span className="text-gray-700">
-                    Use simple, milestone-based agreements for each project.
-                  </span>
-                </li>
-              </ul>
-              <Link
-                to="/dashboard/founder"
-                className="text-blue-600 font-medium hover:text-blue-700 inline-flex items-center gap-2"
-              >
-                View founder workflow
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-
-            {/* For Professionals */}
-            <div className="bg-white rounded-2xl p-10 shadow-lg animate-fade-in hover-lift hover-glow" style={{ animationDelay: '200ms' }}>
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mb-6">
-                <Users className="w-8 h-8 text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-6">
-                For weekend professionals
-              </h3>
-              <ul className="space-y-4 mb-8">
-                <li className="flex items-start gap-3">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                  <span className="text-gray-700">
-                    Turn a few focused weekends into small ownership stakes in
-                    promising startups.
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                  <span className="text-gray-700">
-                    Filter by domain, tech stack, equity range, and time
-                    commitment.
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
-                  <span className="text-gray-700">
-                    Track all your stakes and completed gigs in one simple
-                    dashboard.
-                  </span>
-                </li>
-              </ul>
-              <Link
-                to="/dashboard/professional"
-                className="text-blue-600 font-medium hover:text-blue-700 inline-flex items-center gap-2"
-              >
-                View weekend stakes
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Projects */}
-      <section className="py-24 bg-gradient-to-br from-gray-50 via-blue-50/20 to-purple-50/20 relative overflow-hidden">
-        {/* Background Elements */}
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute top-20 left-20 w-64 h-64 bg-blue-500 rounded-full mix-blend-multiply filter blur-2xl animate-pulse"></div>
-          <div className="absolute bottom-20 right-20 w-64 h-64 bg-purple-500 rounded-full mix-blend-multiply filter blur-2xl animate-pulse" style={{ animationDelay: '3s' }}></div>
-        </div>
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center mb-12 sm:mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-full text-sm font-medium text-green-700 mb-6">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              <span className="hidden sm:inline">47 live projects • Updated 2 minutes ago</span>
-              <span className="sm:hidden">47 live projects</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
-              Live weekend stakes
-            </h2>
-            <p className="text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Real projects you can ship in a few weekends for small equity slices. 
-              <span className="text-blue-600 font-semibold">No cash required</span> — just your skills and weekend time.
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-12 sm:mb-16">
-            {[
-              {
-                name: 'Analytics dashboard MVP',
-                desc: 'Set up a basic metrics dashboard with charts and auth.',
-                equity: '0.2% equity',
-                time: '~2–3 weekends',
-                stage: 'MVP',
-                category: 'SaaS • Frontend',
-                icon: Code
-              },
-              {
-                name: 'Brand + landing combo',
-                desc: 'Design logo, color system, and hero section for homepage.',
-                equity: '0.15% equity',
-                time: '~1–2 weekends',
-                stage: 'Idea',
-                category: 'Design • Brand',
-                icon: Palette
-              },
-              {
-                name: 'Sales outreach engine',
-                desc: 'Set up outbound email pipeline with templates and CRM.',
-                equity: '0.3% equity',
-                time: '~2 weekends',
-                stage: 'Revenue',
-                category: 'Sales • Ops',
-                icon: Briefcase
-              },
-              {
-                name: 'Auth & billing integration',
-                desc: 'Implement auth and Stripe billing for early users.',
-                equity: '0.25% equity',
-                time: '~2–3 weekends',
-                stage: 'MVP',
-                category: 'Backend • Infra',
-                icon: Shield
-              },
-              {
-                name: 'Experiment tracking setup',
-                desc: 'Configure product analytics and event tracking.',
-                equity: '0.18% equity',
-                time: '~1–2 weekends',
-                stage: 'MVP',
-                category: 'Product • Data',
-                icon: TrendingUp
-              },
-              {
-                name: 'Pitch deck polish',
-                desc: 'Refine existing deck and narrative for seed fundraise.',
-                equity: '0.12% equity',
-                time: '~1 weekend',
-                stage: 'Idea',
-                category: 'Pitch • Story',
-                icon: Briefcase
-              }
-            ].map((project, i) => {
-              const Icon = project.icon;
-              return (
-                <div
-                  key={i}
-                  className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 hover:shadow-md hover:border-gray-300 transition-all duration-200 group"
-                >
-                  <div className="flex items-start justify-between mb-3 sm:mb-4">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-50 rounded-xl flex items-center justify-center group-hover:bg-blue-100 transition-colors">
-                      <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
-                    </div>
-                    <span className="text-xs sm:text-sm font-semibold text-blue-600 bg-blue-50 px-2 sm:px-3 py-1 rounded-full">
-                      {project.equity}
-                    </span>
-                  </div>
-                  <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-1 leading-tight">
-                    {project.name}
-                  </h3>
-                  <p className="text-gray-600 mb-3 text-xs sm:text-sm leading-relaxed">{project.desc}</p>
-                  <div className="flex flex-wrap items-center gap-1 sm:gap-2 mb-3 sm:mb-4 text-xs">
-                    <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      <span className="hidden sm:inline">{project.time}</span>
-                      <span className="sm:hidden">{project.time.split(' ')[0]}</span>
-                    </span>
-                    <span
-                      className={`px-2 py-1 rounded-full ${
-                        project.stage === 'Idea'
-                          ? 'bg-orange-100 text-orange-700'
-                          : project.stage === 'MVP'
-                          ? 'bg-purple-100 text-purple-700'
-                          : 'bg-emerald-100 text-emerald-700'
-                      }`}
-                    >
-                      <span className="hidden sm:inline">{project.stage} stage</span>
-                      <span className="sm:hidden">{project.stage}</span>
-                    </span>
-                    <span className="bg-gray-100 text-gray-700 px-2 py-1 rounded-full">
-                      <span className="hidden sm:inline">{project.category}</span>
-                      <span className="sm:hidden">{project.category.split(' ')[0]}</span>
-                    </span>
-                  </div>
-                  <Link
-                    to="/projects"
-                    className="w-full py-2 sm:py-2.5 text-blue-600 border border-blue-200 rounded-xl hover:bg-blue-50 transition-colors font-medium text-xs sm:text-sm text-center block"
+              <div className="mt-7 space-y-2.5" role="radiogroup" aria-label="Select project duration">
+                {scopeOptions.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selectedScope === option.id}
+                    onClick={() => setSelectedScope(option.id)}
+                    className={`w-full flex items-center justify-between px-4 py-3.5 rounded-lg border text-left transition-colors ${
+                      selectedScope === option.id
+                        ? 'border-[#2F4A63] bg-white text-[#131B2B]'
+                        : 'border-slate-300/80 bg-transparent text-slate-700 hover:bg-white'
+                    }`}
                   >
-                    <span className="hidden sm:inline">View project details</span>
-                    <span className="sm:hidden">View details</span>
+                    <div>
+                      <span className="text-sm font-semibold block">{option.title}</span>
+                      <span className="text-xs text-slate-600">{option.hours}</span>
+                    </div>
+                    <span className="font-display text-sm font-bold text-[#2F4A63] tabular-nums">
+                      {option.equity}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div className="bg-[#131B2B] text-white border border-[#2F4A63] rounded-xl p-6 sm:p-9 shadow-[0_18px_40px_-18px_rgba(19,27,43,0.32)]">
+                <div className="flex flex-wrap items-end justify-between gap-6 pb-6 border-b border-[#2F4A63]">
+                  <div>
+                    <span className="text-xs font-medium text-[#CFEAE0]/80">
+                      Suggested equity offer
+                    </span>
+                    <div className="font-display text-4xl sm:text-5xl font-extrabold text-[#CFEAE0] tabular-nums mt-1">
+                      {activeScope.equity}
+                    </div>
+                  </div>
+                  <div className="sm:text-right">
+                    <span className="text-xs font-medium text-[#CFEAE0]/80">
+                      Completion fee
+                    </span>
+                    <div className="font-display text-2xl font-bold text-white tabular-nums mt-1">
+                      $29.00
+                    </div>
+                  </div>
+                </div>
+
+                <div className="py-6 border-b border-[#2F4A63]">
+                  <h3 className="text-xs font-semibold text-[#CFEAE0]/80 mb-3">
+                    Milestone schedule
+                  </h3>
+                  <div className="divide-y divide-[#2F4A63]/70">
+                    {activeScope.splits.map((s) => (
+                      <div
+                        key={s.step}
+                        className="flex items-center justify-between gap-4 py-2.5 text-sm"
+                      >
+                        <span className="font-medium text-white">{s.step}</span>
+                        <div className="flex items-center gap-4 tabular-nums">
+                          <span className="text-xs text-[#CFEAE0]/75">{s.share}</span>
+                          <span className="font-semibold text-[#CFEAE0]">{s.pct}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[#CFEAE0]/85">
+                  <span>
+                    Listing fee: <strong className="text-white">$0.00</strong> · Subscription: <strong className="text-white">$0.00</strong>
+                  </span>
+                  <Link
+                    to="/post-project"
+                    className="text-sm font-semibold text-[#CFEAE0] hover:text-white inline-flex items-center gap-1"
+                  >
+                    Draft a project brief
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
-              );
-            })}
-          </div>
-          
-          {/* Bottom CTA */}
-          <div className="text-center bg-white rounded-2xl p-8 shadow-lg border border-gray-200 relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-50/50 to-purple-50/50 rounded-2xl"></div>
-            <div className="relative z-10">
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">
-                Don't see your perfect project?
-              </h3>
-              <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
-                New weekend stakes are posted daily. Set up alerts for your skills or post your own project to attract weekend professionals.
-              </p>
-              <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
-                <Link
-                  to="/projects"
-                  className="px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:shadow-lg transition-all duration-200 font-medium text-sm sm:text-base hover-glow"
-                >
-                  <span className="hidden sm:inline">Browse all 47 projects</span>
-                  <span className="sm:hidden">Browse projects</span>
-                </Link>
-                <Link
-                  to="/post-project"
-                  className="px-4 sm:px-6 py-2.5 sm:py-3 border-2 border-blue-200 text-blue-600 rounded-xl hover:border-blue-300 hover:bg-blue-50 transition-all duration-200 font-medium text-sm sm:text-base"
-                >
-                  <span className="hidden sm:inline">Post your project</span>
-                  <span className="sm:hidden">Post project</span>
-                </Link>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Social Proof */}
-      <section className="py-24 bg-white relative overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
-        </div>
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center mb-12 sm:mb-16">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-yellow-50 border border-yellow-200 rounded-full text-sm font-medium text-yellow-700 mb-6">
-              <Star className="w-4 h-4 fill-yellow-500 text-yellow-500" />
-              <span className="hidden sm:inline">4.9/5 average rating from 200+ completed projects</span>
-              <span className="sm:hidden">4.9/5 from 200+ projects</span>
+      {/* Directory Footer (Wellfound-style structured navigation) */}
+      <footer className="bg-white border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-10 text-sm">
+          <div>
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="w-6 h-6 rounded bg-[#131B2B] text-[#CFEAE0] flex items-center justify-center font-display font-bold text-xs">
+                S
+              </div>
+              <span className="font-display font-bold text-[#131B2B]">SideStake</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-              Loved by founders and weekend pros
-            </h2>
-            <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto">
-              Real stories from people building equity stakes on weekends
+            <p className="text-xs text-slate-600 leading-relaxed max-w-xs">
+              Weekend-scoped startup projects traded for fixed equity stakes. $29 flat fee only on completion.
             </p>
           </div>
-          
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-12">
-            <div className="bg-gradient-to-br from-white to-blue-50/30 rounded-2xl p-4 sm:p-6 lg:p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group">
-              <div className="flex items-center gap-1 mb-4 sm:mb-6">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className="w-4 h-4 sm:w-5 sm:h-5 fill-yellow-400 text-yellow-400"
-                  />
-                ))}
-                <span className="ml-2 text-xs sm:text-sm font-medium text-gray-600">5.0</span>
-              </div>
-              <p className="text-gray-700 mb-4 sm:mb-6 text-sm sm:text-base lg:text-lg leading-relaxed">
-                &quot;Turned two weekends of work into a real stake in a SaaS company. It feels like <span className="font-semibold text-blue-600">angel investing with my skills</span> instead of cash.&quot;
-              </p>
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-base">
-                  AD
-                </div>
-                <div>
-                  <div className="font-bold text-gray-900 text-sm sm:text-base">
-                    Ananya Desai
-                  </div>
-                  <div className="text-xs sm:text-sm text-gray-600">
-                    <span className="hidden sm:inline">Frontend Engineer • 0.4% total equity earned</span>
-                    <span className="sm:hidden">Frontend Engineer</span>
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            <div className="bg-gradient-to-br from-white to-purple-50/30 rounded-2xl p-4 sm:p-6 lg:p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group">
-              <div className="flex items-center gap-1 mb-4 sm:mb-6">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className="w-4 h-4 sm:w-5 sm:h-5 fill-yellow-400 text-yellow-400"
-                  />
-                ))}
-                <span className="ml-2 text-xs sm:text-sm font-medium text-gray-600">5.0</span>
-              </div>
-              <p className="text-gray-700 mb-4 sm:mb-6 text-sm sm:text-base lg:text-lg leading-relaxed">
-                &quot;SideStake helped me ship my first version without hiring full-time. <span className="font-semibold text-purple-600">Small equity trades</span> for each project made it doable as a bootstrapped founder.&quot;
-              </p>
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-base">
-                  RK
-                </div>
-                <div>
-                  <div className="font-bold text-gray-900 text-sm sm:text-base">Rahul Khanna</div>
-                  <div className="text-xs sm:text-sm text-gray-600">
-                    <span className="hidden sm:inline">Founder • Shipped MVP with 1.2% total equity</span>
-                    <span className="sm:hidden">Founder</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-gradient-to-br from-white to-green-50/30 rounded-2xl p-4 sm:p-6 lg:p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group">
-              <div className="flex items-center gap-1 mb-4 sm:mb-6">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className="w-4 h-4 sm:w-5 sm:h-5 fill-yellow-400 text-yellow-400"
-                  />
-                ))}
-                <span className="ml-2 text-xs sm:text-sm font-medium text-gray-600">5.0</span>
-              </div>
-              <p className="text-gray-700 mb-4 sm:mb-6 text-sm sm:text-base lg:text-lg leading-relaxed">
-                &quot;Instead of random side projects, my weekends now go into <span className="font-semibold text-green-600">tiny slices of startups</span> I believe in. It's like having a diversified portfolio.&quot;
-              </p>
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-green-500 to-blue-600 rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-base">
-                  LM
-                </div>
-                <div>
-                  <div className="font-bold text-gray-900 text-sm sm:text-base">Leo Martin</div>
-                  <div className="text-xs sm:text-sm text-gray-600">
-                    <span className="hidden sm:inline">Product Designer • 6 projects, 0.8% total equity</span>
-                    <span className="sm:hidden">Product Designer</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div>
+            <h3 className="font-semibold text-[#131B2B] mb-3">Marketplace</h3>
+            <ul className="space-y-2 text-slate-600">
+              <li><Link to="/projects" className="hover:text-[#131B2B]">Browse projects</Link></li>
+              <li><Link to="/professionals" className="hover:text-[#131B2B]">Browse talent</Link></li>
+              <li><Link to="/post-project" className="hover:text-[#131B2B]">Post a project</Link></li>
+            </ul>
           </div>
 
-          <div className="text-center p-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl shadow-xl relative overflow-hidden">
-            <div className="absolute inset-0 bg-white/10 backdrop-blur-sm"></div>
-            <div className="relative z-10">
-              <div className="flex justify-center items-center gap-4 mb-6">
-                <Shield className="w-8 h-8 text-white" />
-                <div className="text-2xl font-bold text-white">200+</div>
-                <span className="text-white/90">successful projects completed</span>
-              </div>
-              <p className="text-white/90 font-medium text-lg max-w-3xl mx-auto leading-relaxed">
-                Project-scoped agreements, clear deliverables, and milestone-based equity triggers keep both sides protected. 
-                <span className="text-yellow-300 font-semibold">$29 success fee</span> only applies when projects are completed.
-              </p>
-              <div className="flex flex-wrap justify-center items-center gap-6 mt-8 text-white/80 text-sm">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                  <span>Milestone-based vesting</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-yellow-400 rounded-full"></div>
-                  <span>Clear project scope</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-blue-300 rounded-full"></div>
-                  <span>Automatic equity vesting</span>
-                </div>
-              </div>
-            </div>
+          <div>
+            <h3 className="font-semibold text-[#131B2B] mb-3">Dashboards</h3>
+            <ul className="space-y-2 text-slate-600">
+              <li><Link to="/dashboard/founder" className="hover:text-[#131B2B]">Founder dashboard</Link></li>
+              <li><Link to="/dashboard/professional" className="hover:text-[#131B2B]">Professional dashboard</Link></li>
+              <li><Link to="/settings" className="hover:text-[#131B2B]">Account settings</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-semibold text-[#131B2B] mb-3">Account</h3>
+            <ul className="space-y-2 text-slate-600">
+              <li><Link to="/login" className="hover:text-[#131B2B]">Sign in</Link></li>
+              <li><Link to="/signup" className="hover:text-[#131B2B]">Create account</Link></li>
+            </ul>
           </div>
         </div>
-      </section>
 
-      {/* Final CTA */}
-      <section className="relative py-24 bg-gradient-to-br from-blue-600 via-purple-700 to-blue-800 overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 w-72 h-72 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-10 right-10 w-72 h-72 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
-        </div>
-        
-        <div className="max-w-5xl mx-auto text-center px-4 sm:px-6 lg:px-8 relative">
-          {/* Live indicator */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-sm font-medium text-white mb-6 sm:mb-8">
-            <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-            <span className="hidden sm:inline">47 weekend projects live now • Join 200+ builders earning equity</span>
-            <span className="sm:hidden">47 live projects • 200+ builders</span>
-          </div>
-          
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6 leading-tight">
-            Ready to turn your weekends into
-            <span className="block bg-gradient-to-r from-yellow-300 to-orange-300 bg-clip-text text-transparent">
-              tiny stakes in tomorrow's startups?
-            </span>
-          </h2>
-          
-          <p className="text-lg sm:text-xl text-blue-100 mb-8 sm:mb-12 max-w-3xl mx-auto leading-relaxed">
-            Post a project as a founder or claim your first weekend stake as a professional. 
-            No cash required to start. No long-term commitments.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row justify-center gap-4 sm:gap-6 mb-8 sm:mb-12">
-            <Link
-              to="/dashboard/founder"
-              className="group inline-flex items-center gap-3 px-6 sm:px-10 py-4 sm:py-5 bg-white text-blue-600 text-base sm:text-lg font-bold rounded-2xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1"
-            >
-              <Target className="w-5 h-5 sm:w-6 sm:h-6" />
-              Start as founder
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-            <Link
-              to="/dashboard/professional"
-              className="group inline-flex items-center gap-3 px-6 sm:px-10 py-4 sm:py-5 bg-white/10 backdrop-blur-sm border-2 border-white/30 text-white text-base sm:text-lg font-bold rounded-2xl hover:bg-white/20 hover:border-white/50 transition-all duration-300 hover:-translate-y-1"
-            >
-              <Users className="w-5 h-5 sm:w-6 sm:h-6" />
-              Start as weekend pro
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </div>
-          
-          {/* Trust indicators */}
-          <div className="flex flex-wrap justify-center items-center gap-4 sm:gap-8 text-blue-200 text-xs sm:text-sm">
-            <div className="flex items-center gap-2">
-              <Shield className="w-3 h-3 sm:w-4 sm:h-4" />
-              <span className="hidden sm:inline">Milestone-based agreements</span>
-              <span className="sm:hidden">Milestone-based</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
-              <span className="hidden sm:inline">Weekend-scoped projects</span>
-              <span className="sm:hidden">Weekend-scoped</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
-              <span className="hidden sm:inline">Automatic equity vesting</span>
-              <span className="sm:hidden">Auto vesting</span>
-            </div>
+        <div className="border-t border-slate-200 py-5">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row justify-between gap-2 text-xs text-slate-600">
+            <span>© {new Date().getFullYear()} SideStake</span>
+            <span>Clear deliverables · Fixed equity · No recurring fees</span>
           </div>
         </div>
-      </section>
-
-      <AuthModal 
-        isOpen={authModal.isOpen}
-        onClose={closeAuthModal}
-        defaultTab={authModal.defaultTab}
-      />
+      </footer>
     </div>
   );
 }

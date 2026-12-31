@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Mail, Lock, User, Eye, EyeOff } from 'lucide-react';
+import { X, Eye, EyeSlash as EyeOff, Check } from '@phosphor-icons/react';
 
 function AuthModal({ isOpen, onClose, defaultTab = 'login' }) {
   const [activeTab, setActiveTab] = useState(defaultTab);
@@ -13,9 +13,14 @@ function AuthModal({ isOpen, onClose, defaultTab = 'login' }) {
 
   if (!isOpen) return null;
 
+  const passwordRules = [
+    { label: 'At least 8 characters', met: formData.password.length >= 8 },
+    { label: 'One uppercase letter', met: /[A-Z]/.test(formData.password) },
+    { label: 'One number', met: /\d/.test(formData.password) }
+  ];
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Handle auth logic here
     console.log('Auth submission:', { ...formData, type: activeTab });
     onClose();
   };
@@ -28,138 +33,161 @@ function AuthModal({ isOpen, onClose, defaultTab = 'login' }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto relative">
-        {/* Close Button */}
+    <div
+      className="fixed inset-0 bg-gray-900/50 z-50 flex items-center justify-center p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={activeTab === 'login' ? 'Sign in' : 'Create account'}
+    >
+      <div
+        className="bg-white rounded-xl border border-gray-200 shadow-lg w-full max-w-md max-h-[90vh] overflow-y-auto relative"
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 text-gray-400 hover:text-gray-600 transition-colors z-10"
+          aria-label="Close authentication modal"
+          className="absolute top-4 right-4 p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors z-10"
         >
           <X className="w-5 h-5" />
         </button>
 
-        {/* Header */}
-        <div className="p-4 sm:p-6 lg:p-8 pb-0">
-          <div className="text-center mb-6 sm:mb-8">
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
-              {activeTab === 'login' ? 'Welcome back' : 'Join SideStake'}
+        <div className="p-6 pb-0">
+          <div className="mb-6 pr-8">
+            <h2 className="text-xl font-semibold text-gray-900">
+              {activeTab === 'login' ? 'Sign in to SideStake' : 'Create your SideStake account'}
             </h2>
-            <p className="text-sm sm:text-base text-gray-600">
-              {activeTab === 'login' 
-                ? 'Sign in to your account' 
-                : 'Start building with equity collaboration'
-              }
+            <p className="text-sm text-gray-600 mt-1">
+              {activeTab === 'login'
+                ? 'Access your weekend projects and equity agreements.'
+                : 'Post scoped projects or apply for small equity stakes.'}
             </p>
           </div>
 
-          {/* Tab Switcher */}
-          <div className="flex bg-gray-100 rounded-xl p-1 mb-4 sm:mb-6">
+          <div className="flex border-b border-gray-200 mb-6" role="tablist">
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'login'}
               onClick={() => setActiveTab('login')}
-              className={`flex-1 py-2 sm:py-2.5 text-sm font-medium rounded-lg transition-all ${
+              className={`flex-1 pb-2.5 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === 'login'
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'border-[#2F4A63] text-[#2F4A63]'
+                  : 'border-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
-              Login
+              Sign in
             </button>
             <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'signup'}
               onClick={() => setActiveTab('signup')}
-              className={`flex-1 py-2 sm:py-2.5 text-sm font-medium rounded-lg transition-all ${
+              className={`flex-1 pb-2.5 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === 'signup'
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'border-[#2F4A63] text-[#2F4A63]'
+                  : 'border-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
-              Sign Up
+              Create account
             </button>
           </div>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="px-4 sm:px-6 lg:px-8 pb-4 sm:pb-6 lg:pb-8">
-          <div className="space-y-3 sm:space-y-4">
-            {/* Name Field (Signup Only) */}
+        <form onSubmit={handleSubmit} className="px-6 pb-6">
+          <div className="space-y-4">
             {activeTab === 'signup' && (
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
-                  Full Name
+                <label htmlFor="auth-name" className="block text-sm font-medium text-gray-800 mb-1.5">
+                  Full name
                 </label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 sm:w-5 sm:h-5" />
-                  <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    className="w-full pl-9 sm:pl-10 pr-4 py-2.5 sm:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm sm:text-base"
-                    placeholder="Enter your full name"
-                    required
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Email Field */}
-            <div>
-              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 sm:w-5 sm:h-5" />
                 <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
+                  id="auth-name"
+                  type="text"
+                  name="name"
+                  autoComplete="name"
+                  value={formData.name}
                   onChange={handleInputChange}
-                  className="w-full pl-9 sm:pl-10 pr-4 py-2.5 sm:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm sm:text-base"
-                  placeholder="Enter your email"
+                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-500 focus:border-[#2F4A63] focus-visible:outline-2 focus-visible:outline-blue-700"
+                  placeholder="Alex Rivera"
                   required
                 />
               </div>
+            )}
+
+            <div>
+              <label htmlFor="auth-email" className="block text-sm font-medium text-gray-800 mb-1.5">
+                Email address
+              </label>
+              <input
+                id="auth-email"
+                type="email"
+                name="email"
+                autoComplete="email"
+                value={formData.email}
+                onChange={handleInputChange}
+                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-500 focus:border-[#2F4A63] focus-visible:outline-2 focus-visible:outline-blue-700"
+                placeholder="you@domain.com"
+                required
+              />
             </div>
 
-            {/* Password Field */}
             <div>
-              <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
+              <label htmlFor="auth-password" className="block text-sm font-medium text-gray-800 mb-1.5">
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 sm:w-5 sm:h-5" />
                 <input
+                  id="auth-password"
                   type={showPassword ? 'text' : 'password'}
                   name="password"
+                  autoComplete={activeTab === 'login' ? 'current-password' : 'new-password'}
                   value={formData.password}
                   onChange={handleInputChange}
-                  className="w-full pl-9 sm:pl-10 pr-10 sm:pr-12 py-2.5 sm:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm sm:text-base"
-                  placeholder="Enter your password"
+                  className="w-full px-3.5 pr-11 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-500 focus:border-[#2F4A63] focus-visible:outline-2 focus-visible:outline-blue-700"
+                  placeholder={activeTab === 'login' ? 'Enter your password' : 'Create a password'}
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-600 hover:text-gray-900 rounded"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4 sm:w-5 sm:h-5" /> : <Eye className="w-4 h-4 sm:w-5 sm:h-5" />}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              {activeTab === 'signup' && (
+                <ul className="mt-2 space-y-1" aria-live="polite">
+                  {passwordRules.map((rule) => (
+                    <li
+                      key={rule.label}
+                      className={`flex items-center gap-1.5 text-xs ${
+                        rule.met ? 'text-green-700' : 'text-gray-600'
+                      }`}
+                    >
+                      <Check className={`w-3.5 h-3.5 ${rule.met ? 'text-green-700' : 'text-gray-400'}`} />
+                      <span>{rule.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
-            {/* User Type (Signup Only) */}
             {activeTab === 'signup' && (
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
-                  I am a
-                </label>
-                <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                <span className="block text-sm font-medium text-gray-800 mb-1.5">
+                  Account type
+                </span>
+                <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, userType: 'founder' }))}
-                    className={`p-2.5 sm:p-3 border rounded-xl text-xs sm:text-sm font-medium transition-all ${
+                    className={`py-2.5 px-3 border rounded-lg text-sm font-medium transition-colors ${
                       formData.userType === 'founder'
-                        ? 'border-blue-500 bg-blue-50 text-blue-700'
-                        : 'border-gray-200 text-gray-700 hover:border-gray-300'
+                        ? 'border-[#2F4A63] bg-[#CFEAE0]/50 text-[#131B2B]'
+                        : 'border-gray-300 text-gray-700 hover:bg-gray-50'
                     }`}
                   >
                     Founder
@@ -167,10 +195,10 @@ function AuthModal({ isOpen, onClose, defaultTab = 'login' }) {
                   <button
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, userType: 'professional' }))}
-                    className={`p-2.5 sm:p-3 border rounded-xl text-xs sm:text-sm font-medium transition-all ${
+                    className={`py-2.5 px-3 border rounded-lg text-sm font-medium transition-colors ${
                       formData.userType === 'professional'
-                        ? 'border-blue-500 bg-blue-50 text-blue-700'
-                        : 'border-gray-200 text-gray-700 hover:border-gray-300'
+                        ? 'border-[#2F4A63] bg-[#CFEAE0]/50 text-[#131B2B]'
+                        : 'border-gray-300 text-gray-700 hover:bg-gray-50'
                     }`}
                   >
                     Professional
@@ -180,33 +208,30 @@ function AuthModal({ isOpen, onClose, defaultTab = 'login' }) {
             )}
           </div>
 
-          {/* Submit Button */}
           <button
             type="submit"
-            className="w-full mt-4 sm:mt-6 py-2.5 sm:py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-xl hover:shadow-lg transition-all duration-200 text-sm sm:text-base"
+            className="w-full mt-6 py-2.5 bg-[#2F4A63] text-white font-medium rounded-lg hover:bg-[#131B2B] transition-colors text-sm"
           >
-            {activeTab === 'login' ? 'Sign In' : 'Create Account'}
+            {activeTab === 'login' ? 'Sign in' : 'Create account'}
           </button>
 
-          {/* Forgot Password (Login Only) */}
           {activeTab === 'login' && (
-            <div className="text-center mt-3 sm:mt-4">
+            <div className="text-center mt-4">
               <button
                 type="button"
-                className="text-xs sm:text-sm text-blue-600 hover:text-blue-700 font-medium"
+                className="text-sm text-[#2F4A63] hover:text-[#131B2B] font-medium"
               >
-                Forgot your password?
+                Forgot password?
               </button>
             </div>
           )}
 
-          {/* Terms (Signup Only) */}
           {activeTab === 'signup' && (
-            <p className="text-xs text-gray-500 text-center mt-3 sm:mt-4 leading-relaxed">
-              By creating an account, you agree to our{' '}
-              <a href="#" className="text-blue-600 hover:text-blue-700">Terms of Service</a>
+            <p className="text-xs text-gray-600 text-center mt-4 leading-relaxed">
+              By creating an account, you agree to the{' '}
+              <a href="#" className="text-[#2F4A63] hover:underline">Terms of Service</a>
               {' '}and{' '}
-              <a href="#" className="text-blue-600 hover:text-blue-700">Privacy Policy</a>
+              <a href="#" className="text-[#2F4A63] hover:underline">Privacy Policy</a>.
             </p>
           )}
         </form>
