@@ -23,12 +23,16 @@ app.get('/api/health', (c) => {
   return c.json({ ok: true, timestamp: new Date().toISOString() });
 });
 
-serve(
-  {
-    fetch: app.fetch,
-    port: env.PORT,
-  },
-  (info) => {
-    console.log(`API server running at http://localhost:${info.port}`);
-  },
-);
+if (!process.env.VERCEL) {
+  serve(
+    {
+      fetch: app.fetch,
+      port: env.PORT,
+    },
+    (info) => {
+      console.log(`API server running at http://localhost:${info.port}`);
+    },
+  );
+}
+
+export default app;
