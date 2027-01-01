@@ -1,8 +1,19 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { MagnifyingGlass as Search, Funnel as Filter, Clock, MapPin, Code, Palette, Briefcase, ShieldCheck as Shield, TrendUp as TrendingUp, Star } from '@phosphor-icons/react';
+import { Link, useNavigate } from 'react-router-dom';
+import { MagnifyingGlass as Search, Funnel as Filter, Clock, MapPin, Code, Palette, Briefcase, ShieldCheck as Shield, TrendUp as TrendingUp, Star, SignOut } from '@phosphor-icons/react';
+import UserAvatar from '../components/ui/UserAvatar';
+import { useAuth } from '../hooks/useAuth.jsx';
 
 function ProjectListing() {
+  const navigate = useNavigate();
+  const { user, isAuthenticated, isInitializing, logout } = useAuth();
+  const dashboardPath =
+    user?.role === 'founder' ? '/dashboard/founder' : '/dashboard/professional';
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+  };
   const [filters, setFilters] = useState({
     category: 'all',
     stage: 'all',
@@ -150,19 +161,48 @@ function ProjectListing() {
               <span className="text-lg sm:text-xl font-bold text-gray-900">SideStake</span>
             </Link>
             <div className="flex items-center gap-2 sm:gap-4">
-              <Link
-                to="/login"
-                className="text-gray-600 hover:text-gray-900 font-medium text-sm sm:text-base"
-              >
-                Sign in
-              </Link>
-              <Link
-                to="/signup"
-                className="bg-[#2F4A63] text-white px-3 py-2 sm:px-4 rounded-lg hover:bg-[#131B2B] font-medium text-sm sm:text-base"
-              >
-                <span className="hidden sm:inline">Post Project</span>
-                <span className="sm:hidden">Post</span>
-              </Link>
+              {isInitializing ? null : isAuthenticated ? (
+                <>
+                  <Link
+                    to="/post-project"
+                    className="bg-[#2F4A63] text-white px-3 py-2 sm:px-4 rounded-lg hover:bg-[#131B2B] font-medium text-sm"
+                  >
+                    <span className="hidden sm:inline">Post Project</span>
+                    <span className="sm:hidden">Post</span>
+                  </Link>
+                  <Link
+                    to={dashboardPath}
+                    className="inline-flex items-center gap-2 text-sm font-medium text-gray-800 hover:text-[#131B2B]"
+                  >
+                    <UserAvatar user={user} size="sm" />
+                    <span className="hidden md:inline max-w-[140px] truncate">{user.name}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-700 hover:text-[#131B2B] border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                  >
+                    <SignOut className="w-4 h-4" />
+                    <span className="hidden sm:inline">Log out</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className="text-gray-600 hover:text-gray-900 font-medium text-sm sm:text-base"
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    to="/signup"
+                    className="bg-[#2F4A63] text-white px-3 py-2 sm:px-4 rounded-lg hover:bg-[#131B2B] font-medium text-sm sm:text-base"
+                  >
+                    <span className="hidden sm:inline">Post Project</span>
+                    <span className="sm:hidden">Post</span>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

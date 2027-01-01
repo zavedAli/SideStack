@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   User,
   Bell,
@@ -9,12 +9,21 @@ import {
   Eye,
   EyeSlash as EyeOff,
   Trash as Trash2,
-  Warning as AlertTriangle
+  Warning as AlertTriangle,
+  SignOut
 } from '@phosphor-icons/react'
+import { useAuth } from '../hooks/useAuth.jsx'
 
 function Settings() {
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
   const [activeTab, setActiveTab] = useState('profile')
-  const [userType] = useState('professional') // This would come from auth context
+  const userType = user?.role || 'professional'
+
+  const handleLogout = async () => {
+    await logout()
+    navigate('/login', { replace: true })
+  }
   const [showPassword, setShowPassword] = useState(false)
   const [formData, setFormData] = useState({
     // Profile
@@ -90,6 +99,14 @@ function Settings() {
               <Link to={userType === 'founder' ? '/dashboard/founder' : '/dashboard/professional'} className="text-gray-600 hover:text-gray-900 font-medium">
                 Back to Dashboard
               </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-[#131B2B] px-3 py-1.5 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors"
+              >
+                <SignOut className="w-4 h-4" />
+                Log out
+              </button>
             </div>
           </div>
         </div>

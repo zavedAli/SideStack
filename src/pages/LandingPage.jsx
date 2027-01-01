@@ -1,10 +1,12 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, MagnifyingGlass as Search, X } from '@phosphor-icons/react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, MagnifyingGlass as Search, SignOut, X } from '@phosphor-icons/react';
 import Parallax from '../components/ui/Parallax';
 import Reveal from '../components/ui/Reveal';
 import HeroIllustration from '../components/ui/HeroIllustration';
-import DottedWavesBackground from '../components/ui/DottedWavesBackground';;
+import DottedWavesBackground from '../components/ui/DottedWavesBackground';
+import UserAvatar from '../components/ui/UserAvatar';
+import { useAuth } from '../hooks/useAuth.jsx';;
 
 const allProjects = [
   {
@@ -113,10 +115,20 @@ const scopeOptions = [
 ];
 
 function LandingPage() {
+  const navigate = useNavigate();
+  const { user, isAuthenticated, isInitializing, logout } = useAuth();
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedScope, setSelectedScope] = useState('two-weekends');
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const dashboardPath =
+    user?.role === 'founder' ? '/dashboard/founder' : '/dashboard/professional';
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+  };
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 12);
@@ -183,18 +195,42 @@ function LandingPage() {
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4">
-            <Link
-              to="/login"
-              className="text-sm font-medium text-slate-700 hover:text-[#131B2B] transition-colors"
-            >
-              Sign in
-            </Link>
-            <Link
-              to="/signup"
-              className="px-4 py-2 bg-[#2F4A63] text-white text-sm font-medium rounded-lg hover:bg-[#131B2B] transition-colors"
-            >
-              Create account
-            </Link>
+            {isInitializing ? null : isAuthenticated ? (
+              <>
+                <Link
+                  to={dashboardPath}
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#131B2B] hover:text-[#2F4A63] transition-colors"
+                >
+                  <UserAvatar user={user} size="sm" />
+                  <span className="hidden sm:inline max-w-[140px] truncate">
+                    {user.name}
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-700 hover:text-[#131B2B] border border-slate-300 bg-white rounded-lg hover:bg-slate-50 transition-colors"
+                >
+                  <SignOut className="w-4 h-4" />
+                  <span className="hidden sm:inline">Log out</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="text-sm font-medium text-slate-700 hover:text-[#131B2B] transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/signup"
+                  className="px-4 py-2 bg-[#2F4A63] text-white text-sm font-medium rounded-lg hover:bg-[#131B2B] transition-colors"
+                >
+                  Create account
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>

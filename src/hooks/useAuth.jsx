@@ -1,24 +1,41 @@
-import { useState, createContext, useContext } from 'react';
+import { useState, useEffect, createContext, useContext } from 'react';
+import { api } from '../lib/api.js';
 
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [isInitializing, setIsInitializing] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    api('/api/auth/me')
+      .then((data) => {
+        if (active) setUser(data.user);
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setIsInitializing(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const login = async (email, password) => {
     setIsLoading(true);
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      const mockUser = {
-        id: 1,
-        email,
-        name: 'John Doe',
-        userType: 'professional'
-      };
-      setUser(mockUser);
-      return { success: true };
+      const data = await api('/api/auth/login', {
+        method: 'POST',
+        body: { email, password },
+      });
+      setUser(data.user);
+      return { success: true, user: data.user };
     } catch (error) {
       return { success: false, error: error.message };
     } finally {
@@ -26,42 +43,45 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const signup = async (userData) => {
+  const signup = async ({ name, email, password, role }) => {
     setIsLoading(true);
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      const mockUser = {
-        id: 1,
-        ...userData
-      };
-      setUser(mockUser);
-      return { success: true };
+      const data = await api('/api/auth/signup', {
+        method: 'POST',
+        body: { name, email, password, role },
+      });
+      setUser(data.user);
+      return { success: true, user: data.user };
     } catch (error) {
-      return { success: false, error: error.message };
+      return { success: false, error: error.message, details: error.details };
     } finally {
       setIsLoading(false);
     }
   };
 
-  const logout = () => {
-    setUser(null);
+  const logout = async () => {
+    setIsLoading(true);
+    try {
+      await api('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // Clear local auth state even if network request fails
+    } finally {
+      setUser(null);
+      setIsLoading(false);
+    }
   };
 
   const value = {
     user,
     isLoading,
+    isInitializing,
     login,
     signup,
     logout,
-    isAuthenticated: !!user
+    isAuthenticated: Boolean(user),
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

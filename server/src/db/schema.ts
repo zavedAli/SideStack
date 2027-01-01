@@ -33,7 +33,8 @@ export const paymentStatusEnum = pgEnum('payment_status', ['pending', 'paid']);
 export const users = pgTable('users', {
   id: uuid('id').defaultRandom().primaryKey(),
   email: text('email').notNull().unique(),
-  passwordHash: text('password_hash').notNull(),
+  passwordHash: text('password_hash'),
+  googleId: text('google_id').unique(),
   name: text('name').notNull(),
   role: userRoleEnum('role').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true })
