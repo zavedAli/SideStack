@@ -8,6 +8,13 @@
       "when": 1798645787324,
       "tag": "0000_stormy_husk",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798794732102,
+      "tag": "0001_fantastic_scorpion",
+      "breakpoints": true
     }
   ]
 }

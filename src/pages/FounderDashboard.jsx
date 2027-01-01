@@ -1,10 +1,23 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Plus, Eye, Users, Clock, CheckCircle, WarningCircle as AlertCircle, TrendUp as TrendingUp, CalendarBlank as Calendar, PencilSimple as Edit, Trash as Trash2, List as Menu, X } from '@phosphor-icons/react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Plus, Eye, Users, Clock, CheckCircle, WarningCircle as AlertCircle, TrendUp as TrendingUp, CalendarBlank as Calendar, PencilSimple as Edit, Trash as Trash2, List as Menu, X, SignOut } from '@phosphor-icons/react';
+import { useAuth } from '../hooks/useAuth.jsx';
+import UserAvatar from '../components/ui/UserAvatar';
 
 function FounderDashboard() {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('projects');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const initials = user?.name
+    ? user.name.split(/\s+/).map((n) => n[0]).join('').slice(0, 2).toUpperCase()
+    : 'SS';
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+  };
 
   const projects = [
     {
@@ -91,10 +104,22 @@ function FounderDashboard() {
                 <Link to="/settings" className="text-gray-600 hover:text-gray-900 font-medium transition-colors duration-200">
                   Settings
                 </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-[#131B2B] px-3 py-1.5 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors"
+                >
+                  <SignOut className="w-4 h-4" />
+                  Log out
+                </button>
               </div>
-              <button className="w-8 h-8 bg-[#CFEAE0] rounded-full flex items-center justify-center text-[#2F4A63] font-semibold text-sm">
-                JD
-              </button>
+              <Link
+                to="/settings"
+                className="inline-flex items-center gap-2 text-sm font-medium text-gray-800 hover:text-[#131B2B]"
+              >
+                <UserAvatar user={user} size="sm" />
+                <span className="hidden sm:inline max-w-[140px] truncate">{user?.name}</span>
+              </Link>
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
@@ -340,6 +365,17 @@ function FounderDashboard() {
               >
                 Settings
               </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setSidebarOpen(false);
+                  handleLogout();
+                }}
+                className="w-full flex items-center gap-2 py-2 text-left text-gray-700 hover:text-[#131B2B] font-medium border-t border-gray-200 pt-4 mt-2"
+              >
+                <SignOut className="w-4 h-4" />
+                Log out
+              </button>
             </nav>
           </div>
         </div>

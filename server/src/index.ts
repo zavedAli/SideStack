@@ -3,6 +3,7 @@ import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { env } from './lib/env.js';
+import { authRoutes } from './routes/auth.js';
 
 const app = new Hono();
 
@@ -22,6 +23,8 @@ app.onError((err, c) => {
 app.get('/api/health', (c) => {
   return c.json({ ok: true, timestamp: new Date().toISOString() });
 });
+
+app.route('/api/auth', authRoutes);
 
 if (!process.env.VERCEL) {
   serve(

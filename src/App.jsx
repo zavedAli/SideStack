@@ -10,6 +10,7 @@ import Settings from './pages/Settings'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import PageTransition from './components/ui/PageTransition'
+import ProtectedRoute from './components/ProtectedRoute'
 
 function App() {
   return (
@@ -20,13 +21,41 @@ function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/projects" element={<ProjectListing />} />
             <Route path="/projects/:id" element={<ProjectDetail />} />
-            <Route path="/dashboard/founder" element={<FounderDashboard />} />
-            <Route path="/dashboard/professional" element={<ProfessionalDashboard />} />
             <Route path="/professionals" element={<ProfessionalListing />} />
-            <Route path="/post-project" element={<PostProject />} />
-            <Route path="/settings" element={<Settings />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            <Route
+              path="/dashboard/founder"
+              element={
+                <ProtectedRoute role="founder">
+                  <FounderDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/professional"
+              element={
+                <ProtectedRoute role="professional">
+                  <ProfessionalDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/post-project"
+              element={
+                <ProtectedRoute role="founder">
+                  <PostProject />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <ProtectedRoute>
+                  <Settings />
+                </ProtectedRoute>
+              }
+            />
           </Routes>
         </PageTransition>
       </BrowserRouter>
