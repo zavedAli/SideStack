@@ -16,10 +16,17 @@ import { uploadRoutes } from './routes/uploads.js';
 
 const app = new Hono();
 
+const ALLOWED_PREVIEW_ORIGIN = /^https:\/\/side-stack(-[a-z0-9-]+)?\.vercel\.app$/i;
+
 app.use(
   '/api/*',
   cors({
-    origin: env.FRONTEND_URL,
+    origin: (origin) => {
+      if (!origin) return env.FRONTEND_URL;
+      if (origin === env.FRONTEND_URL) return origin;
+      if (ALLOWED_PREVIEW_ORIGIN.test(origin)) return origin;
+      return '';
+    },
     credentials: true,
   }),
 );
