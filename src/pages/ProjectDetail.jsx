@@ -1,301 +1,354 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Clock, MapPin, Users, CalendarBlank as Calendar, Star, ShieldCheck as Shield, CheckCircle, WarningCircle as AlertCircle } from '@phosphor-icons/react';
+import {
+  ArrowLeft,
+  Clock,
+  MapPin,
+  Users,
+  CalendarBlank as Calendar,
+  ShieldCheck as Shield,
+  CheckCircle,
+  WarningCircle as AlertCircle
+} from '@phosphor-icons/react';
+import { formatEquity, useProject } from '../lib/projects.js';
+import { useApplyToProject } from '../lib/marketplace.js';
+import { useAuth } from '../hooks/useAuth.jsx';
+import UserAvatar from '../components/ui/UserAvatar';
+import { useToast } from '../components/ui/ToastProvider.jsx';
 
 function ProjectDetail() {
   const { id } = useParams();
+  const { isAuthenticated, user } = useAuth();
+  const toast = useToast();
+  const { data, isLoading, isError, error } = useProject(id);
+  const applyMutation = useApplyToProject(id);
+  const [pitch, setPitch] = useState('');
+  const [applyError, setApplyError] = useState('');
+  const [applySuccess, setApplySuccess] = useState(false);
+  const project = data?.project;
 
-  // Mock project data - in real app, fetch by ID
-  const project = {
-    id: parseInt(id),
-    title: 'Simple Analytics Dashboard',
-    company: 'DataFlow',
-    companyLogo: 'DF',
-    description: 'Build a basic React dashboard with 3-4 chart types and simple login. Perfect weekend project with clear scope and deliverables.',
-    fullDescription: `We need a weekend developer to build a simple analytics dashboard for our bootstrapped startup. This is a scoped project that can be completed in 2 weekends.
-
-The scope includes: basic React layout, 3-4 chart components using Chart.js, simple login/logout, and responsive design. No complex features - just a clean, functional dashboard.
-
-Perfect for someone who wants to earn a small equity stake while keeping their day job. Clear deliverables, no ongoing commitment after completion.`,
-    equity: '0.2%',
-    equityValue: '$300 - $600',
-    timeCommitment: '~2 weekends',
-    totalHours: '12-16 hours',
-    stage: 'MVP',
-    category: 'Frontend Development',
-    tags: ['React', 'Charts', 'Auth', 'Weekend Scope'],
-    location: 'Remote',
-    posted: '2 days ago',
-    deadline: 'Apply by Dec 15, 2024',
-    applicants: 12,
-    founder: {
-      name: 'Sarah Chen',
-      title: 'Founder & CEO',
-      avatar: 'SC',
-      experience: '5+ years in analytics',
-      previousCompany: 'Ex-Google'
-    },
-    requirements: [
-      '2+ years of React experience',
-      'Experience with Chart.js or similar',
-      'Basic authentication knowledge',
-      'Weekend availability',
-      'Can work independently'
-    ],
-    deliverables: [
-      'Clean dashboard layout with sidebar nav',
-      'Simple login/logout functionality',
-      '3-4 interactive charts (bar, line, pie)',
-      'Responsive design for mobile/desktop',
-      'Basic error handling and loading states'
-    ],
-    milestones: [
-      { task: 'Dashboard layout + navigation', timeline: 'Weekend 1', payment: '40% of equity' },
-      { task: 'Charts + auth integration', timeline: 'Weekend 2', payment: '40% of equity' },
-      { task: 'Polish + responsive design', timeline: 'Final review', payment: '20% of equity' }
-    ],
-    companyInfo: {
-      founded: '2024',
-      employees: '2-3',
-      funding: 'Bootstrapped',
-      revenue: 'Pre-revenue',
-      website: 'dataflow.com'
-    },
-    weekendScope: true
+  const handleApply = async (e) => {
+    e.preventDefault();
+    setApplyError('');
+    if (pitch.trim().length < 10) {
+      const msg = 'Write at least 10 characters explaining why you are a good fit.';
+      setApplyError(msg);
+      toast.warning(msg);
+      return;
+    }
+    try {
+      await applyMutation.mutateAsync(pitch.trim());
+      setApplySuccess(true);
+      setPitch('');
+      toast.success('Application sent.');
+    } catch (err) {
+      const msg = err.message || 'Could not submit application.';
+      setApplyError(msg);
+      toast.error(msg);
+    }
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link to="/projects" className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors">
-              <ArrowLeft className="w-4 h-4" />
-              <span>Back to Projects</span>
-            </Link>
-            <div className="flex items-center gap-3">
-              <Link to="/" className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#2F4A63] flex items-center justify-center text-white font-semibold text-sm">
-                  S
-                </div>
-                <span className="text-xl font-bold text-gray-900">SideStake</span>
-              </Link>
+  const header = (
+    <header className="bg-white border-b border-slate-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          <Link to="/projects" className="flex items-center gap-2 text-slate-700 hover:text-[#131B2B] text-sm font-medium">
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Projects</span>
+          </Link>
+          <Link to="/" className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-[#2F4A63] flex items-center justify-center text-white font-semibold text-sm">
+              S
+            </div>
+            <span className="text-lg font-bold text-[#131B2B]">SideStake</span>
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#F7FAFB]">
+        {header}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            <div className="bg-white rounded-xl p-8 border border-slate-200 space-y-4">
+              <div className="h-7 w-1/2 bg-slate-200 rounded" />
+              <div className="h-4 w-1/4 bg-slate-100 rounded" />
+              <div className="h-20 w-full bg-slate-100 rounded" />
             </div>
           </div>
+          <div className="bg-white rounded-xl p-6 border border-slate-200 h-64" />
         </div>
-      </header>
+      </div>
+    );
+  }
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+  if (isError || !project) {
+    return (
+      <div className="min-h-screen bg-[#F7FAFB]">
+        {header}
+        <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+          <div className="bg-white rounded-xl border border-slate-200 p-10">
+            <h1 className="text-xl font-bold text-[#131B2B] mb-2">Project not found</h1>
+            <p className="text-sm text-slate-600 mb-6">
+              {error?.message || 'This project may have been removed or the link is invalid.'}
+            </p>
+            <Link
+              to="/projects"
+              className="inline-block px-5 py-2.5 bg-[#2F4A63] text-white rounded-lg text-sm font-medium hover:bg-[#131B2B]"
+            >
+              Browse open projects
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const isOwner = user?.id === project.founderId;
+
+  return (
+    <div className="min-h-screen bg-[#F7FAFB]">
+      {header}
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* Project Header */}
-            <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 border border-gray-200">
-              <div className="flex flex-col sm:flex-row items-start gap-4 mb-6">
-                <div className="w-16 h-16 bg-[#CFEAE0] rounded-xl flex items-center justify-center text-[#2F4A63] font-bold text-lg">
-                  {project.companyLogo}
-                </div>
-                <div className="flex-1">
-                  <h1 className="text-2xl font-bold text-gray-900 mb-2">{project.title}</h1>
-                  <p className="text-lg text-gray-600 mb-3">{project.company}</p>
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 lg:gap-6 text-xs sm:text-sm text-gray-500">
-                    <span className="flex items-center gap-1">
+          <div className="lg:col-span-2 space-y-6">
+            <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200">
+              <div className="flex flex-col sm:flex-row items-start justify-between gap-4 mb-5">
+                <div>
+                  <h1 className="text-2xl font-bold text-[#131B2B] mb-1">{project.title}</h1>
+                  <p className="text-base text-slate-600 mb-3">{project.company}</p>
+                  <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-600">
+                    <span className="inline-flex items-center gap-1">
                       <Clock className="w-4 h-4" />
-                      {project.timeCommitment}
+                      {project.timeHours} ({project.timeframe})
                     </span>
-                    <span className="flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1">
                       <MapPin className="w-4 h-4" />
-                      {project.location}
+                      Remote
                     </span>
-                    <span className="flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1 tabular-nums">
                       <Users className="w-4 h-4" />
-                      {project.applicants} applicants
+                      {project.applicantCount} {project.applicantCount === 1 ? 'applicant' : 'applicants'}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-4 h-4" />
-                      {project.posted}
-                    </span>
+                    {project.deadline && (
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="w-4 h-4" />
+                        Apply by {project.deadline}
+                      </span>
+                    )}
                   </div>
                 </div>
-                <div className="text-right">
-                  <div className="text-2xl font-bold text-[#2F4A63] mb-1">{project.equity}</div>
-                  <div className="text-sm text-gray-500">{project.equityValue}</div>
+                <div className="sm:text-right flex-shrink-0">
+                  <div className="text-2xl font-bold text-[#2F4A63] tabular-nums">
+                    {formatEquity(project.equityPct)}
+                  </div>
+                  <div className="text-xs text-slate-600">fixed equity</div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 mb-6">
-                <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                  project.stage === 'Idea' ? 'bg-orange-100 text-orange-700' :
-                  project.stage === 'MVP' ? 'bg-[#CFEAE0]/50 text-[#131B2B]' :
-                  'bg-emerald-100 text-emerald-700'
-                }`}>
+              <div className="flex flex-wrap items-center gap-2 mb-5">
+                <span className="px-3 py-1 rounded-md text-xs font-medium bg-[#CFEAE0]/70 text-[#131B2B]">
                   {project.stage} Stage
                 </span>
-                <span className="px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-700">
+                <span className="px-3 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700">
                   {project.category}
                 </span>
-                {project.tags.slice(0, 3).map(tag => (
-                  <span key={tag} className="px-3 py-1 rounded-full text-sm font-medium bg-[#CFEAE0]/50 text-[#2F4A63]">
-                    {tag}
-                  </span>
-                ))}
+                <span className="px-3 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 capitalize">
+                  {project.status.replace('_', ' ')}
+                </span>
               </div>
 
-              <p className="text-gray-700 leading-relaxed">{project.description}</p>
+              <p className="text-slate-700 leading-relaxed whitespace-pre-line">
+                {project.description}
+              </p>
             </div>
 
-            {/* Project Details */}
-            <div className="bg-white rounded-xl p-8 border border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Project Details</h2>
-              <div className="prose prose-gray max-w-none">
-                <p className="text-gray-700 leading-relaxed whitespace-pre-line">{project.fullDescription}</p>
+            {project.requirements?.length > 0 && (
+              <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200">
+                <h2 className="text-lg font-bold text-[#131B2B] mb-4">Requirements</h2>
+                <ul className="space-y-2.5">
+                  {project.requirements.map((req, index) => (
+                    <li key={index} className="flex items-start gap-2.5 text-sm text-slate-700">
+                      <CheckCircle className="w-5 h-5 text-[#2F4A63] mt-0.5 flex-shrink-0" />
+                      <span>{req}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
+            )}
 
-            {/* Requirements */}
-            <div className="bg-white rounded-xl p-8 border border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Requirements</h2>
-              <ul className="space-y-3">
-                {project.requirements.map((req, index) => (
-                  <li key={index} className="flex items-start gap-3">
-                    <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                    <span className="text-gray-700">{req}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Deliverables */}
-            <div className="bg-white rounded-xl p-8 border border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Deliverables</h2>
-              <ul className="space-y-3">
-                {project.deliverables.map((deliverable, index) => (
-                  <li key={index} className="flex items-start gap-3">
-                    <div className="w-6 h-6 bg-[#CFEAE0] text-[#2F4A63] rounded-full flex items-center justify-center text-sm font-medium mt-0.5 flex-shrink-0">
-                      {index + 1}
-                    </div>
-                    <span className="text-gray-700">{deliverable}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Milestones */}
-            <div className="bg-white rounded-xl p-8 border border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Milestones & Equity Distribution</h2>
-              <div className="space-y-4">
-                {project.milestones.map((milestone, index) => (
-                  <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                    <div>
-                      <h4 className="font-medium text-gray-900">{milestone.task}</h4>
-                      <p className="text-sm text-gray-600">{milestone.timeline}</p>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-semibold text-[#2F4A63]">{milestone.payment}</div>
-                    </div>
-                  </div>
-                ))}
+            {project.deliverables?.length > 0 && (
+              <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200">
+                <h2 className="text-lg font-bold text-[#131B2B] mb-4">Deliverables</h2>
+                <ol className="space-y-2.5">
+                  {project.deliverables.map((deliverable, index) => (
+                    <li key={index} className="flex items-start gap-3 text-sm text-slate-700">
+                      <span className="w-6 h-6 bg-[#CFEAE0] text-[#131B2B] rounded-full flex items-center justify-center text-xs font-semibold flex-shrink-0 tabular-nums">
+                        {index + 1}
+                      </span>
+                      <span className="mt-0.5">{deliverable}</span>
+                    </li>
+                  ))}
+                </ol>
               </div>
-            </div>
+            )}
+
+            {project.milestones?.length > 0 && (
+              <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200">
+                <h2 className="text-lg font-bold text-[#131B2B] mb-4">Milestones & Equity Split</h2>
+                <div className="space-y-3">
+                  {project.milestones.map((milestone) => (
+                    <div
+                      key={milestone.id}
+                      className="flex items-center justify-between gap-4 p-4 bg-[#F7FAFB] border border-slate-200 rounded-lg"
+                    >
+                      <div>
+                        <h3 className="text-sm font-semibold text-[#131B2B]">{milestone.title}</h3>
+                        <p className="text-xs text-slate-600 mt-0.5">{milestone.timeline}</p>
+                      </div>
+                      <span className="text-sm font-semibold text-[#2F4A63] tabular-nums whitespace-nowrap">
+                        {parseFloat(milestone.equitySharePct)}% of equity
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Sidebar */}
           <div className="lg:col-span-1 space-y-6">
-            {/* Apply Card */}
-            <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 lg:sticky lg:top-8 z-10">
-              <div className="text-center mb-6">
-                <div className="text-2xl font-bold text-[#2F4A63] mb-1">{project.equity} equity</div>
-                <div className="text-sm text-gray-500 mb-2">Est. value: {project.equityValue}</div>
-                <div className="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full mb-4 inline-block">
-                  Weekend Scope Project
+            <div className="bg-white rounded-xl p-6 border border-slate-200 lg:sticky lg:top-8">
+              <div className="text-center mb-5">
+                <div className="text-2xl font-bold text-[#2F4A63] tabular-nums">
+                  {formatEquity(project.equityPct)} equity
                 </div>
-                <div className="flex items-center justify-center gap-1 text-sm text-amber-600 mb-4">
-                  <AlertCircle className="w-4 h-4" />
-                  <span>{project.deadline}</span>
-                </div>
+                <p className="text-xs text-slate-600 mt-1">
+                  $0 to apply · $29 flat fee only on completion
+                </p>
+                {project.deadline && (
+                  <div className="flex items-center justify-center gap-1 text-xs text-amber-800 mt-3">
+                    <AlertCircle className="w-4 h-4" />
+                    <span>Apply by {project.deadline}</span>
+                  </div>
+                )}
               </div>
-              
-              <Link
-                to="/signup"
-                className="block text-center w-full py-3 bg-[#2F4A63] text-white font-semibold rounded-lg hover:bg-[#131B2B] mb-3 transition-colors"
-              >
-                Apply for This Project
-              </Link>
-              
-              <button className="w-full py-3 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 hover:border-gray-400">
-                Save Project
-              </button>
 
-              <div className="mt-6 pt-6 border-t border-gray-100">
-                <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
-                  <span>Time Commitment</span>
-                  <span className="font-medium">{project.totalHours}</span>
+              {isOwner ? (
+                <Link
+                  to="/dashboard/founder"
+                  className="block text-center w-full py-2.5 bg-[#2F4A63] text-white font-semibold rounded-lg hover:bg-[#131B2B] text-sm"
+                >
+                  Manage in Dashboard
+                </Link>
+              ) : isAuthenticated && user?.role === 'founder' ? (
+                <p className="text-xs text-slate-600 text-center bg-slate-50 border border-slate-200 rounded-lg p-3">
+                  Only weekend professional accounts can apply to projects.
+                </p>
+              ) : isAuthenticated ? (
+                applySuccess ? (
+                  <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-300 text-sm text-emerald-950 text-center">
+                    <p className="font-semibold">Application sent</p>
+                    <Link
+                      to="/dashboard/professional"
+                      className="text-xs font-medium text-emerald-800 hover:underline mt-1 inline-block"
+                    >
+                      Track in your dashboard
+                    </Link>
+                  </div>
+                ) : project.status !== 'open' ? (
+                  <p className="text-xs text-slate-600 text-center bg-slate-50 border border-slate-200 rounded-lg p-3">
+                    This project is no longer accepting applications.
+                  </p>
+                ) : (
+                  <form onSubmit={handleApply} className="space-y-3">
+                    <div>
+                      <label htmlFor="apply-pitch" className="block text-xs font-medium text-slate-800 mb-1.5">
+                        Short pitch (min 10 characters)
+                      </label>
+                      <textarea
+                        id="apply-pitch"
+                        rows={3}
+                        value={pitch}
+                        onChange={(e) => {
+                          setPitch(e.target.value);
+                          if (applyError) setApplyError('');
+                        }}
+                        placeholder="Share relevant experience and when you can start..."
+                        className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:border-[#2F4A63]"
+                        required
+                      />
+                    </div>
+                    {applyError && (
+                      <p role="alert" className="text-xs text-red-700">{applyError}</p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={applyMutation.isPending}
+                      className="w-full py-2.5 bg-[#2F4A63] text-white font-semibold rounded-lg hover:bg-[#131B2B] text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      {applyMutation.isPending ? 'Sending application...' : 'Submit application'}
+                    </button>
+                  </form>
+                )
+              ) : (
+                <Link
+                  to="/signup"
+                  className="block text-center w-full py-2.5 bg-[#2F4A63] text-white font-semibold rounded-lg hover:bg-[#131B2B] text-sm"
+                >
+                  Sign up to Apply
+                </Link>
+              )}
+
+              <div className="mt-6 pt-5 border-t border-slate-100 space-y-2.5 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-slate-600">Time Commitment</span>
+                  <span className="font-medium text-[#131B2B]">{project.timeHours}</span>
                 </div>
-                <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
-                  <span>Weekends Needed</span>
-                  <span className="font-medium">{project.timeCommitment}</span>
+                <div className="flex justify-between">
+                  <span className="text-slate-600">Window</span>
+                  <span className="font-medium text-[#131B2B]">{project.timeframe}</span>
                 </div>
-                <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
-                  <span>Project Type</span>
-                  <span className="font-medium">{project.category}</span>
+                <div className="flex justify-between">
+                  <span className="text-slate-600">Category</span>
+                  <span className="font-medium text-[#131B2B]">{project.category}</span>
                 </div>
-                <div className="flex items-center justify-between text-sm text-gray-600">
-                  <span>Applicants</span>
-                  <span className="font-medium">{project.applicants}</span>
+                <div className="flex justify-between">
+                  <span className="text-slate-600">Applicants</span>
+                  <span className="font-medium text-[#131B2B] tabular-nums">{project.applicantCount}</span>
                 </div>
               </div>
             </div>
 
-            {/* Founder Info */}
-            <div className="bg-white rounded-xl p-6 border border-gray-200">
-              <h3 className="font-semibold text-gray-900 mb-4">About the Founder</h3>
-              <div className="flex items-start gap-3 mb-4">
-                <div className="w-12 h-12 bg-[#CFEAE0] rounded-full flex items-center justify-center text-[#2F4A63] font-semibold">
-                  {project.founder.avatar}
+            {project.founder && (
+              <div className="bg-white rounded-xl p-6 border border-slate-200">
+                <h2 className="font-semibold text-[#131B2B] mb-4">About the Founder</h2>
+                <div className="flex items-center gap-3 mb-3">
+                  <UserAvatar
+                    user={{ name: project.founder.name, avatarUrl: project.founder.avatarUrl }}
+                    size="md"
+                  />
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#131B2B]">{project.founder.name}</h3>
+                    <p className="text-xs text-slate-600">
+                      {project.founder.companyName || project.company}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-medium text-gray-900">{project.founder.name}</h4>
-                  <p className="text-sm text-gray-600">{project.founder.title}</p>
-                  <p className="text-sm text-gray-500">{project.founder.previousCompany}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-1 mb-3">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                ))}
-                <span className="text-sm text-gray-600 ml-2">4.9 (12 reviews)</span>
-              </div>
-              <p className="text-sm text-gray-600">{project.founder.experience}</p>
-            </div>
-
-            {/* Company Info */}
-            <div className="bg-white rounded-xl p-6 border border-gray-200">
-              <h3 className="font-semibold text-gray-900 mb-4">Company Info</h3>
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Founded</span>
-                  <span className="font-medium">{project.companyInfo.founded}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Team Size</span>
-                  <span className="font-medium">{project.companyInfo.employees}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Funding</span>
-                  <span className="font-medium">{project.companyInfo.funding}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Revenue</span>
-                  <span className="font-medium">{project.companyInfo.revenue}</span>
-                </div>
-              </div>
-              <div className="mt-4 pt-4 border-t border-gray-100">
-                <div className="flex items-center gap-2 text-sm text-[#2F4A63]">
+                {project.founder.bio && (
+                  <p className="text-sm text-slate-600 mb-3">{project.founder.bio}</p>
+                )}
+                <div className="flex items-center gap-1.5 text-xs text-[#2F4A63] pt-3 border-t border-slate-100">
                   <Shield className="w-4 h-4" />
-                  <span>Verified Company</span>
+                  <span>Founder account</span>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

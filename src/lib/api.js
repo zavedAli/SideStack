@@ -1,5 +1,18 @@
 const API_BASE = import.meta.env.VITE_API_URL ?? '';
 
+function formatValidationDetails(details) {
+  if (!details || typeof details !== 'object') return '';
+  const messages = [];
+  for (const value of Object.values(details)) {
+    if (Array.isArray(value)) {
+      for (const msg of value) {
+        if (typeof msg === 'string' && msg.trim()) messages.push(msg.trim());
+      }
+    }
+  }
+  return messages.join(' • ');
+}
+
 export async function api(path, options = {}) {
   const { headers, body, ...rest } = options;
 
@@ -16,7 +29,14 @@ export async function api(path, options = {}) {
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const error = new Error(data?.error || 'Request failed');
+    const detailMessage = formatValidationDetails(data?.details);
+    const baseMessage = data?.error || 'Request failed';
+    const message =
+      detailMessage && baseMessage.toLowerCase().includes('validation')
+        ? detailMessage
+        : detailMessage || baseMessage;
+
+    const error = new Error(message);
     error.status = response.status;
     error.details = data?.details ?? null;
     throw error;
