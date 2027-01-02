@@ -16,6 +16,7 @@ import { env } from '../lib/env.js';
 import { google } from '../lib/google.js';
 import { requireAuth, type AuthEnv } from '../middleware/auth.js';
 import { loginSchema, signupSchema } from '../validators/auth.js';
+import { changePasswordSchema } from '../validators/profiles.js';
 
 const OAUTH_STATE_COOKIE = 'google_oauth_state';
 const OAUTH_VERIFIER_COOKIE = 'google_code_verifier';
@@ -141,6 +142,58 @@ authRoutes.post('/logout', async (c) => {
 
 authRoutes.get('/me', requireAuth, (c) => {
   return c.json({ user: c.get('user') });
+});
+
+authRoutes.post('/change-password', requireAuth, async (c) => {
+  const authUser = c.get('user');
+  const body = await c.req.json().catch(() => null);
+  const parsed = changePasswordSchema.safeParse(body);
+
+  if (!parsed.success) {
+    return c.json(
+      { error: 'Validation failed', details: parsed.error.flatten().fieldErrors },
+      400,
+    );
+  }
+
+  const { currentPassword, newPassword } = parsed.data;
+
+  const [record] = await db
+    .select({ passwordHash: users.passwordHash })
+    .from(users)
+    .where(eq(users.id, authUser.id))
+    .limit(1);
+
+  if (!record) {
+    return c.json({ error: 'Account not found' }, 404);
+  }
+
+  if (record.passwordHash) {
+    if (!currentPassword) {
+      return c.json({ error: 'Current password is required' }, 400);
+    }
+    const valid = await verifyPassword(currentPassword, record.passwordHash);
+    if (!valid) {
+      return c.json({ error: 'Current password is incorrect' }, 401);
+    }
+  }
+
+  const nextHash = await hashPassword(newPassword);
+  await db
+    .update(users)
+    .set({ passwordHash: nextHash })
+    .where(eq(users.id, authUser.id));
+
+  return c.json({ ok: true });
+});
+
+authRoutes.delete('/me', requireAuth, async (c) => {
+  const authUser = c.get('user');
+
+  await db.delete(users).where(eq(users.id, authUser.id));
+  clearSessionCookie(c);
+
+  return c.json({ ok: true });
 });
 
 authRoutes.get('/google', (c) => {
